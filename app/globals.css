@@ -110,7 +110,6 @@ img { max-width: 100%; display: block; }
   color: var(--muted);
   font-weight: 600;
 }
-.header-cta { flex-shrink: 0; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -1202,10 +1201,16 @@ img { max-width: 100%; display: block; }
   .sheet, .sheet-backdrop { animation: none; }
 }
 
-/* ---------- Header cart ---------- */
+/* ---------- Header cart + WhatsApp icon ---------- */
 .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .cart-btn { position: relative; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); }
 .cart-btn svg { width: 22px; height: 22px; }
+/* Header WhatsApp: logo-only circular button — white WhatsApp glyph
+   on green #25D366, no text. 44px, thumb-friendly, matches cart-btn. */
+.wa-icon-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: var(--wa); color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35); transition: transform 0.25s ease, background 0.25s ease; -webkit-tap-highlight-color: transparent; }
+.wa-icon-btn:hover { background: var(--wa-dark); transform: translateY(-1px); }
+.wa-icon-btn:active { transform: scale(0.97); }
+.wa-icon-btn svg { width: 24px; height: 24px; display: block; }
 .cart-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 
 /* ---------- Cart view ---------- */

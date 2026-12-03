@@ -1,6 +1,16 @@
 # BNF Shopping Centre — build log
 
-## Status (2026-12-03, hero rebuild + cart + sample images/prices)
+## Status (2026-12-03, header WhatsApp logo button)
+- ✅ Header: big "WhatsApp Order" text button removed, replaced with a
+  compact green WhatsApp logo button (see "Header WhatsApp logo" below).
+- ✅ Local phone check PASSED (headless Chromium, production build,
+  360px + 390px): header has no "WhatsApp Order" text; logo button is
+  44×44px, green #25D366 (rgb(37, 211, 102)), white WhatsApp glyph
+  24px, no text, links to wa.me/923116471209; cart icon 44×44 still
+  fits beside it (no overflow, scrollWidth == innerWidth); header
+  logo still present. Screenshot: /tmp/pwcheck/bnf-header-360.png.
+- ⏳ LIVE VERIFICATION pending — see below.
+- ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
 - ✅ Hero REBUILT as a premium brand hero (see "Hero rebuild" below).
 - ✅ Buttons resized for a 360px phone (see "Button sizing" below).
 - ✅ Product images + SAMPLE prices on every product (see below).
@@ -24,6 +34,22 @@
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
   The site works fully without it (bundled verified catalogue), and the
   /admin price page shows a clear error until the table exists.
+
+## Header WhatsApp logo (2026-12-03)
+User: "On the header instead of big Whatsapp order button just add
+Whatsapp logo button". Changed only the header:
+- Removed the big green "WhatsApp Order" text button from the header
+  (`app/AppShell.jsx`, was `btn btn-whatsapp btn-sm header-cta`).
+- New: a 44px circular green (#25D366) button with only the white
+  WhatsApp logo glyph (`IconWhatsApp`, `.wa-icon-btn` in
+  `app/globals.css`), aria-label "Chat on WhatsApp — order on
+  WhatsApp", linking to the same general order link
+  wa.me/923116471209. No text, no label.
+- Header logo (transparent BNF) and the cart icon with its count badge
+  are untouched and both fit beside the logo button at 360px.
+- WhatsApp buttons everywhere else are unchanged — hero "Order on
+  WhatsApp", product cards/sheet, Order tab, Visit tab all keep their
+  full green buttons with text.
 
 ## ⚠️ SAMPLES — prices and photos are NOT shop-confirmed
 User asked for sample prices and sample images (2026-12-03). These
