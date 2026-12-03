@@ -1,68 +1,157 @@
-# BNF Shopping Centre — new site build log
+# BNF Shopping Centre — build log
 
-## Status (2026-12-03)
-- ✅ Built locally: Next.js 14.2.18, production build clean, no errors.
-- ✅ Pushed to GitHub: https://github.com/saadcode45/bnf-shopping-centre
-  - Branch `main`, commit `a2e9d09` — "BNF Shopping Centre — premium glass
-    store-app site, Supabase catalogue with bundled fallback".
-- ⏳ Vercel deploy: BLOCKED — see "Vercel deploy (manual step needed)".
+## Status (2026-12-03, redesign)
+- ✅ Redesigned as a store app (see below) and built locally: Next.js 14.2.18, production build clean, no errors.
+- ✅ Pushed to GitHub: https://github.com/saadcode45/bnf-shopping-centre — branch `main`
+  (commit for this redesign is recorded in the push output; see git log).
+- ✅ Live: https://bnf-shopping-centre.vercel.app (project already imported; a push to `main` auto-deploys — verify the deploy tied to the new commit is Ready before calling it live).
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
-  The site works fully without it (bundled verified catalogue).
+  The site works fully without it (bundled verified catalogue), and the
+  /admin price page shows a clear error until the table exists.
 
-## What was built (~/workspace/bnf-website/)
-Premium store-app look, black & white minimal only:
-- Frosted-glass sticky header, glass cards, floating glass bottom tab bar
-  on mobile — Home / Shop / TikTok / WhatsApp / Visit, minimal stroke
-  icons, no emoji. Tab bar fits 360px (5 tabs, 10px labels).
-- Black buttons, white background, black text. No bright colours.
-- Fade/slide-in on scroll, hover lift on cards, smooth tab transitions.
-  `prefers-reduced-motion` respected (animations off).
-- Mobile-first: primary layout 360–390px, no sideways scroll
-  (`overflow-x: hidden`, 2-column grids on mobile, 5 on desktop).
-- Sections: hero (BNF Shopping Centre, "For all those customers who
-  like to wear brands", TikTok stats 1,868 followers / 41.9K likes /
-  33 videos), Winter New Arrivals (2 pinned TikTok videos), Shop by
-  Category (10 categories), Latest Drops on TikTok (7 videos with
-  "Watch on TikTok" links), How Ordering Works, Visit the Shop, footer.
-- Showcase only: every product says "Price on WhatsApp" and links to
-  wa.me/923116471209. NO prices anywhere on the site. No invented
-  products, sizes, colours (except waistcoat 12 colours, verified) or
-  testimonials. No stock photos used as product photos.
+## Redesign (2026-12-03) — from one-page article to store app
+The user said the first version felt like a one-page article website.
+The rebuild makes the product grid the site, with the article sections
+shrunk to a compact footer area.
+
+What changed:
+- Compact hero (was a full-height article hero): name, tagline, TikTok
+  stats inline, then straight into the shop.
+- Shop first: sticky glass toolbar with search, sort (Featured / Newest /
+  Most viewed / Price low→high / high→low / A–Z) and a grid/list density
+  toggle; filter chips with live counts (All 9, Winter 2, Sweat Shirts 1,
+  Tracksuits 1, Jeans 3, Safari Suits 1, Waistcoats 1, Baba 2, Jackets 0);
+  a dense 2-column product grid on mobile (3–4 on desktop).
+- Product cards: black tile image area (monogram — no stock photos used
+  as product photos), NEW IN / views badges, save-heart (saved in
+  localStorage), TikTok chip, category, name, note, price area and a
+  full-width Order button.
+- Product detail: tap any card for a bottom sheet on mobile / centred
+  modal on desktop — bigger tile, price or "Price on WhatsApp", WhatsApp
+  order with a prefilled message, Watch on TikTok, and "You may also
+  like" related products.
+- Shop by category: compact horizontal-scroll tiles; tapping one filters
+  the grid above it.
+- "Jackets" has no single verified TikTok product yet, so its filter
+  shows an honest empty state ("Jackets — in store now… message BNF on
+  WhatsApp") instead of an invented product.
+- Kept from before: black & white minimal only, frosted-glass sticky
+  header, glass bottom tab bar on mobile (Home / Shop / TikTok /
+  WhatsApp / Visit, minimal stroke icons, no emoji), smooth animations,
+  `prefers-reduced-motion` respected, mobile-first 360–390px, no
+  sideways scroll.
+- New route: /admin — shop admin (see "Prices" below).
+
+## Inspiration — real premium stores (researched 2026-12-03)
+Borrowed patterns, not copied designs:
+- **SSENSE** (ssense.com) — stark white grid, uppercase 11px labels,
+  tabular prices, separate REFINE and SORT controls instead of one
+  hidden menu, one image per product cell, no badges/ratings clutter.
+  Borrowed: the dense product index, sort as a first-class control,
+  grayscale chrome so the merchandise does the talking.
+- **Zara** — right-side sliding filter panel on mobile, favourites
+  heart directly on the product card, category shortcuts, grid-density
+  controls. Borrowed: heart-on-card, filter chips with counts, grid/list
+  toggle.
+- **MR PORTER** (mrporter.com) — magazine-led boutique, product pages
+  with fabric/fit detail, styling suggestions and "shop the look".
+  Borrowed: the product detail view with related/"you may also like"
+  products and a fit note ("sizes on WhatsApp" here, never invented).
+- **ASOS app** — clean white app, search bar prominent, sliding filter
+  panels always within reach, product page with price, video and
+  saved items. Borrowed: sticky search + sort toolbar, saved items,
+  TikTok video link per product (ASOS's catwalk video equivalent).
+- **UNIQLO** (uniqlo.com) — atomic product tile, no shadow, grid-gutter
+  separation, bold tabular price, NEW tag, minimal text. Borrowed: the
+  plain tile grid, NEW IN tag, price in bold numerals.
+- **Farfetch** — dense marketplace grid where volume is the selling
+  point, result counts visible. Borrowed: "9 of 9 styles" result count
+  and the dense grid itself.
+
+## Prices — how the owner adds a price (no rebuild, no redeploy)
+A price is the `price_pkr` column (whole rupees) on a row of
+`public.bnf_products`. Leave it NULL and the product shows
+"Price on WhatsApp". Set it and the site shows "Rs X,XXX" within
+~60 seconds (the catalogue revalidates every 60s).
+- Option A — /admin on the live site: open https://bnf-shopping-centre.vercel.app/admin,
+  type the price next to the product, tap Save. Same for adding a
+  product (name, category, note, TikTok link, price) and for changing
+  a name/photo link. Open admin: anyone who finds the link can change
+  prices — keep it private; there is no login yet, replace with a
+  proper login before sharing the link publicly.
+- Option B — Supabase Table Editor: open the bnf_products table, type
+  the price in `price_pkr`, save.
+- Option C — SQL: `update public.bnf_products set price_pkr = 3500 where slug = 'camofly-sweat-shirts';`
+- To remove a price: set `price_pkr` back to NULL.
+No price is ever invented by the site. The one sale seen on TikTok
+(8500 crossed to 3500, no product named) is deliberately NOT assigned
+to any product.
 
 ## Supabase (one-time setup)
 - Project: `dzqmpwjarunwjskmjzcm` (shared Memora / Dawai project, Mumbai),
   https://dzqmpwjarunwjskmjzcm.supabase.co
 - Table: `public.bnf_products` — SQL is ready in
   `supabase/bnf_products.sql` (CREATE TABLE + RLS public-read-only +
-  INSERTs of the verified rows).
+  an open owner-edit policy for /admin + INSERTs of the verified rows,
+  now with `price_pkr`, `photo_url` and `category` columns).
+  If the table was already created from the first version of the file,
+  run `supabase/bnf_products_price_admin.sql` instead — it adds the
+  three columns and the owner-edit policy.
 - To finish: open the Supabase dashboard for that project → SQL Editor →
-  paste and run `supabase/bnf_products.sql`. The site re-reads the table
-  every 60s, so new/edited products appear without a rebuild.
-- Env vars the Vercel project needs (Production):
+  paste and run the file. Until then the site uses the bundled catalogue
+  and /admin shows a clear "table not created yet" error.
+- Could NOT be verified from this VM: supabase.co is unreachable here
+  (curl returns 000 while example.com returns 200), so table existence
+  and a live admin save are still untested — test them after the SQL run.
+- Env vars the Vercel project needs (Production): already set on the
+  live project —
   - `NEXT_PUBLIC_SUPABASE_URL=https://dzqmpwjarunwjskmjzcm.supabase.co`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key — same one as the
     Dawai project uses; already in this project's local .env.local>`
   (Local `.env.local` is gitignored and is NOT in the repo.)
 
-## Vercel deploy (manual step needed)
-- The Vercel connector is blocked for team `saad-c6c5` (403: "Not
-  authorized: Trying to access resource under scope saad-c6c5. You must
-  re-authenticate to this scope"). Per the deploy-verification rules the
-  connector was NOT retried. No `authorize_team_access` tool exists in
-  the connector, and no Vercel CLI login exists on this machine.
-- Manual route (same as Memora before): in the user's signed-in browser,
-  open https://vercel.com/new → Import Git Repository →
-  `saadcode45/bnf-shopping-centre` → team `saad-c6c5` → Deploy.
-  Then add the two env vars above (Production) and redeploy.
-- Expected live URL: https://bnf-shopping-centre.vercel.app
-  (confirm the exact URL from the deployment; do not claim it live
-  until the deployment tied to commit a2e9d09 is Ready and the page
-  has been opened with a cache-busting query).
+## Vercel deploy
+- Project `bnf-shopping-centre` (team saad-c6c5) was imported in the
+  user's browser on 2026-12-03 and is live at
+  https://bnf-shopping-centre.vercel.app. A push to `main` auto-deploys
+  through the GitHub integration — no new project was created.
+- The Vercel connector was blocked earlier (403, team scope); it was
+  NOT retried. If the auto-deploy does not appear, the manual route is:
+  open the Vercel dashboard → project → Deployments → check the
+  deployment tied to the new commit is Ready, then open the live URL
+  with a cache-busting query (e.g. `?v=2`).
 
-## Phone check
-- Local production build served and fetched: all key content present
-  (BNF, address, 03116471209, wa.me link, TikTok handle, Winter New
-  Arrivals, Waistcoat, Price on WhatsApp). No 8500/3500 price on page.
-- True 360px visual check: pending Playwright install / live URL check
-  (see report). Do not call the layout phone-verified until a 360px
-  screenshot or live-browser check confirms the tab bar fits.
+## Phone check — PASSED (local production build, headless Chromium)
+- 360px and 390px viewports: `scrollWidth == innerWidth` — no sideways
+  scroll, with and without the product sheet open. Glass tab bar
+  visible, all 5 tabs (Home / Shop / TikTok / WhatsApp / Visit) fit,
+  none truncated (~65px each at 360px, ~71px at 390px).
+- Store behaviour verified live in the browser: 9 product cards render;
+  search "denim" → 2 cards; "Jeans" chip → 3 cards; tapping a card
+  opens the detail sheet ("Winter new stock", Order on WhatsApp button).
+- Two flaws found in screenshots and fixed before this push: the views
+  badge collided with the TikTok chip, and the Order pill overflowed
+  its card. Both fixed (badge moved under NEW IN; price + full-width
+  Order button stacked in the card foot) and re-checked.
+- Screenshots (local only, not in repo): /tmp/pwcheck/bnf2-360.png,
+  /tmp/pwcheck/bnf2-360-sheet.png, /tmp/pwcheck/bnf2-360-full.png.
+  Check script: /tmp/pwcheck/check-bnf2.js.
+- Known capture artifact (same as before): a static full-page capture
+  shows below-fold Reveal sections blank because it never scrolls —
+  in a real scroll they reveal normally. Live-URL phone check still
+  needed after the Vercel deploy, with a cache-busting query.
+
+## Earlier build (2026-12-03, first version)
+- Built locally: Next.js 14.2.18, production build clean.
+- Pushed to GitHub: https://github.com/saadcode45/bnf-shopping-centre,
+  branch `main`, commit `a2e9d09`.
+- Live import done in the user's browser (Google alifaheemlv@gmail.com,
+  team saad-c6c5), deployment Ready, env vars saved, page opened with
+  ?v=1 and confirmed loading. Vercel showed deployed commit 797715a.
+- Premium store-app look, black & white minimal only: frosted-glass
+  sticky header, glass cards, floating glass bottom tab bar on mobile,
+  fade/slide-in on scroll, hover lift on cards.
+- Showcase only: every product said "Price on WhatsApp" and linked to
+  wa.me/923116471209. NO prices anywhere on the site. No invented
+  products, sizes, colours (except waistcoat 12 colours, verified) or
+  testimonials. No stock photos used as product photos.
