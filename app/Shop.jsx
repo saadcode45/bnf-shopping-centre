@@ -106,6 +106,9 @@ export default function Shop({ products, initialFilter = "All", onSelect, saved,
         </a>
       </div>
 
+      {/* Toolbar is sticky: search + sort + chips all live INSIDE it, so
+          the chips can never slide underneath it while scrolling (that
+          was clipping them halfway on phones). */}
       <div className="toolbar">
         <label className="search">
           <IconSearch />
@@ -143,20 +146,20 @@ export default function Shop({ products, initialFilter = "All", onSelect, saved,
             </button>
           </div>
         </div>
-      </div>
 
-      <div className="chips" role="tablist" aria-label="Filter by category">
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            role="tab"
-            aria-selected={filter === f}
-            className={`chip${filter === f ? " chip-active" : ""}`}
-            onClick={() => setFilter(f)}
-          >
-            {f} <span className="chip-count">{counts[f] ?? 0}</span>
-          </button>
-        ))}
+        <div className="chips" role="tablist" aria-label="Filter by category">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              role="tab"
+              aria-selected={filter === f}
+              className={`chip${filter === f ? " chip-active" : ""}`}
+              onClick={() => setFilter(f)}
+            >
+              {f} <span className="chip-count">{counts[f] ?? 0}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {visible.length === 0 ? (
