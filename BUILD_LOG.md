@@ -665,3 +665,25 @@ to any product.
   the served JS. Login, recovery flow, Products/Sale/Categories/Orders/
   Settings untouched; no new tables, no /admin.
 - Pushed to GitHub main; Vercel auto-deploys to bnfshoppingcentre.
+
+## 2026-12-03 — Sale tab mobile layout fix (live ?v=19, commit 4e44452)
+- Bug (real-phone screenshot, Sale tab, 18:35 PKT): "Sale Rs" label overlapped
+  the product title, and the sale-price input + On sale toggle + Save pill
+  were squeezed into one row against the title. Root cause: .st-row is a
+  side-by-side flex row, so title and controls shared one line on a 360px
+  phone.
+- Fix (Sale tab only, app/studio/products.jsx + app/globals.css): each sale
+  row is now .st-row.st-row-sale, stacked — title + "Price Rs X" on their
+  own full-width lines, then a divided controls row (Sale Rs + input,
+  On sale toggle, Save) that wraps cleanly. Behaviour unchanged
+  (sale_price_pkr / is_on_sale save, TikTok-sale note and "0 on sale now"
+  count untouched).
+- Phone check (local production build, real SaleTab with mock data, real
+  Chromium at 360px and 390px): zero overlaps (title vs label/input/
+  toggle/Save), controls below the title, Save + input inside the card,
+  no sideways scroll (scrollWidth == clientWidth). Screenshot read at 360px.
+- Live check (?v=19): /studio 200, home 200, /admin 404; served studio JS
+  and CSS contain the new st-row-sale rules (new chunk hashes).
+- NOT checked signed-in on live: the Sale tab as the owner sees it still
+  needs the owner's phone check. Dashboard Home, Products, Categories,
+  Orders, Settings, login/recovery and the public site untouched.
