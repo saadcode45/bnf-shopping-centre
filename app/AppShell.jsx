@@ -5,6 +5,8 @@ import ProductCard, { IconPlay, Price } from "./ProductCard";
 import Shop from "./Shop";
 import TabBar from "./TabBar";
 import {
+  SALE_ASK,
+  SALE_VIDEO_URL,
   TIKTOK,
   WA_DISPLAY,
   categories,
@@ -59,6 +61,12 @@ export default function AppShell({ products }) {
 
   const winter = useMemo(() => products.filter((p) => p.category === "Winter"), [products]);
   const drops = useMemo(() => products.filter((p) => p.category !== "Winter"), [products]);
+  // Hot Selling = only TikTok-verified popularity (view counts from the
+  // shop's own TikTok, checked 2026-12-02). No invented "best seller" claims.
+  const hot = useMemo(
+    () => [...products].filter((p) => (p.viewsNum || 0) > 0).sort((a, b) => (b.viewsNum || 0) - (a.viewsNum || 0)).slice(0, 3),
+    [products]
+  );
   const related = useMemo(() => {
     if (!selected) return [];
     return products
@@ -71,14 +79,14 @@ export default function AppShell({ products }) {
       {/* ---------- HOME ---------- */}
       {tab === "home" && (
         <div className="view" key="home">
-          <section className="hero hero-compact">
+          <section className="hero hero-compact hero-dark">
             <div className="container">
+              <h1 className="sr-only">BNF Shopping Centre</h1>
+              {/* The shop's own logo (dark image) on a black hero — not
+                  stretched, recoloured or recreated. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="hero-logo" src="/logo.png" alt="BNF Shopping Centre" width="211" height="228" />
               <p className="hero-eyebrow">Saddar Bazaar · Layyah Road · Chowk Azam</p>
-              <h1>
-                <span>BNF</span>
-                <span>Shopping</span>
-                <span>Centre</span>
-              </h1>
               <p className="hero-tagline">For all those customers who like to wear brands.</p>
               <div className="hero-stats hero-stats-inline">
                 <span><strong>1,868</strong> TikTok followers</span>
@@ -87,8 +95,9 @@ export default function AppShell({ products }) {
                 <span><strong>{products.length}</strong> styles in store</span>
               </div>
               <div className="hero-ctas">
-                <button className="btn btn-black" onClick={() => switchTab("shop")}>Shop now</button>
-                <a className="btn btn-outline-dark" href={TIKTOK} target="_blank" rel="noreferrer">Watch on TikTok</a>
+                <button className="btn btn-black btn-light" onClick={() => switchTab("shop")}>Shop now</button>
+                <a className="btn btn-whatsapp" href={waGeneral}>Order on WhatsApp</a>
+                <a className="btn btn-outline-light" href={TIKTOK} target="_blank" rel="noreferrer">Watch on TikTok</a>
               </div>
             </div>
           </section>
@@ -96,6 +105,16 @@ export default function AppShell({ products }) {
           <section className="section section-tight">
             <div className="container">
               <div className="view-head">
+                <h2><span className="hot-flame" aria-hidden="true">🔥</span> Hot Selling</h2>
+                <button className="view-more" onClick={() => goShop("All")}>See all →</button>
+              </div>
+              <p className="section-lead" style={{ marginTop: -6 }}>Most watched on the shop&apos;s TikTok.</p>
+              <div className="product-grid">
+                {hot.map((p, i) => (
+                  <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} />
+                ))}
+              </div>
+              <div className="view-head" style={{ marginTop: 32 }}>
                 <h2>New in — winter</h2>
                 <button className="view-more" onClick={() => goShop("Winter")}>See all →</button>
               </div>
@@ -104,15 +123,28 @@ export default function AppShell({ products }) {
                   <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} />
                 ))}
               </div>
+
+              {/* On Sale — the ONLY verified sale: the shop's TikTok video
+                  shows 8500 crossed out and 3500, with no product named
+                  and no currency shown. The price is NOT attached to any
+                  product; customers ask on WhatsApp which items are on sale. */}
               <div className="view-head" style={{ marginTop: 32 }}>
-                <h2>Trending on TikTok</h2>
-                <button className="view-more" onClick={() => switchTab("tiktok")}>See all →</button>
+                <h2>On Sale</h2>
+                <span className="badge-sale">SALE</span>
               </div>
-              <div className="product-grid">
-                {drops.slice(0, 4).map((p, i) => (
-                  <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} />
-                ))}
-              </div>
+              <article className="sale-card">
+                <div className="sale-main">
+                  <p className="sale-old">8,500</p>
+                  <p className="sale-new">3,500</p>
+                  <p className="sale-note">
+                    Sale on TikTok — no product was named in the video, so the price is not put on any single item. Ask on WhatsApp which items are on sale.
+                  </p>
+                </div>
+                <div className="sale-actions">
+                  <a className="btn btn-whatsapp btn-sm" href={waLink(SALE_ASK)}>Ask what&apos;s on sale</a>
+                  <a className="btn btn-outline-dark btn-sm" href={SALE_VIDEO_URL} target="_blank" rel="noreferrer">Watch the sale video</a>
+                </div>
+              </article>
             </div>
           </section>
         </div>
@@ -174,7 +206,7 @@ export default function AppShell({ products }) {
                       <p>{d.note}{d.views ? ` · ${d.views}` : ""}</p>
                     </div>
                     <div className="drop-actions">
-                      <a className="btn btn-black btn-sm" href={waLink(d.ask)}>Ask price</a>
+                      <a className="btn btn-whatsapp btn-sm" href={waLink(d.ask)}>Ask price</a>
                       <a className="btn btn-outline-dark btn-sm" href={d.tiktok_url} target="_blank" rel="noreferrer">Watch on TikTok</a>
                     </div>
                   </article>
@@ -200,7 +232,7 @@ export default function AppShell({ products }) {
                 <div className="step"><span className="step-num">2</span><h3>Message on WhatsApp</h3><p>Tap Order — your message opens in WhatsApp to {WA_DISPLAY}.</p></div>
                 <div className="step"><span className="step-num">3</span><h3>Get price &amp; order</h3><p>The shop shares the price and confirms your order.</p></div>
               </div>
-              <a className="btn btn-black btn-block" style={{ marginTop: 20 }} href={waGeneral}>Order on WhatsApp — {WA_DISPLAY}</a>
+              <a className="btn btn-whatsapp btn-block" style={{ marginTop: 20 }} href={waGeneral}>Order on WhatsApp — {WA_DISPLAY}</a>
               <h3 style={{ marginTop: 28 }}>Quick order</h3>
               <div className="drop-list">
                 {products.slice(0, 5).map((p) => (
@@ -210,7 +242,7 @@ export default function AppShell({ products }) {
                       <p>{formatPrice(p.price_pkr) || "Price on WhatsApp"}</p>
                     </div>
                     <div className="drop-actions">
-                      <a className="btn btn-black btn-sm" href={waLink(p.ask)}>Order</a>
+                      <a className="btn btn-whatsapp btn-sm" href={waLink(p.ask)}>Order</a>
                       <button className="btn btn-outline-dark btn-sm" onClick={() => setSelected(p)}>View</button>
                     </div>
                   </article>
@@ -235,7 +267,7 @@ export default function AppShell({ products }) {
                   <div className="visit-row"><span className="visit-label">WhatsApp</span><a href={waGeneral}>{WA_DISPLAY}</a></div>
                   <div className="visit-row"><span className="visit-label">TikTok</span><a href={TIKTOK} target="_blank" rel="noreferrer">@bnfshoppingcentre209</a></div>
                   <div className="visit-actions">
-                    <a className="btn btn-black" href={waGeneral}>Order on WhatsApp</a>
+                    <a className="btn btn-whatsapp" href={waGeneral}>Order on WhatsApp</a>
                     <a className="btn btn-outline-dark" href={TIKTOK} target="_blank" rel="noreferrer">Follow on TikTok</a>
                   </div>
                 </div>
@@ -249,7 +281,7 @@ export default function AppShell({ products }) {
               </div>
               <footer className="app-footer">
                 <p><strong>BNF Shopping Centre</strong> — Mens wear for customers who like to wear brands.</p>
-                <p>Prices are shared on WhatsApp unless a price is shown on the product. No price list on this site. · <a href="/admin">Shop admin</a></p>
+                <p>Prices are shared on WhatsApp unless a price is shown on the product. No price list on this site.</p>
               </footer>
             </div>
           </section>
@@ -283,7 +315,7 @@ export default function AppShell({ products }) {
                   {formatPrice(selected.price_pkr) ? "Order on WhatsApp" : "Price shared on WhatsApp"}
                 </span>
               </div>
-              <a className="btn btn-black btn-block" href={waLink(selected.ask)}>
+              <a className="btn btn-whatsapp btn-block" href={waLink(selected.ask)}>
                 Order on WhatsApp — {formatPrice(selected.price_pkr) ? formatPrice(selected.price_pkr) : "ask price"}
               </a>
               {selected.tiktok_url && (

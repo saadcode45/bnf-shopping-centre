@@ -1,6 +1,7 @@
 /* BNF Shopping Centre — premium minimal store-app theme.
-   Black & white only. Frosted glass nav, cards and tab bar.
-   No bright colours except the product photos/videos themselves. */
+   Black & white are the MAIN colours. Functional colour is allowed
+   where it is needed: WhatsApp green, sale red, hot-selling orange.
+   Frosted glass nav, cards and tab bar. */
 
 :root {
   --ink: #0a0a0a;
@@ -15,6 +16,10 @@
   --glass: rgba(255, 255, 255, 0.72);
   --glass-strong: rgba(255, 255, 255, 0.86);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  --wa: #25d366;
+  --wa-dark: #1da851;
+  --sale: #d92b2b;
+  --hot: #ff6a00;
   --radius: 20px;
   --radius-sm: 14px;
   --tap: 52px;
@@ -72,6 +77,26 @@ img { max-width: 100%; display: block; }
   flex-direction: column;
   line-height: 1.1;
 }
+/* The shop's own logo (dark image) in the header: shown at its natural
+   aspect ratio inside a black rounded chip, never stretched or recoloured. */
+.brand-logo img {
+  height: 44px;
+  width: auto;
+  border-radius: 10px;
+  background: var(--ink);
+  display: block;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .brand-name {
   font-weight: 800;
   font-size: 22px;
@@ -111,6 +136,22 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
 }
 .btn-black:hover { background: #2b2b2b; transform: translateY(-1px); }
+/* WhatsApp green — used for every WhatsApp order/ask button. */
+.btn-whatsapp {
+  background: var(--wa);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+}
+.btn-whatsapp:hover { background: var(--wa-dark); transform: translateY(-1px); }
+/* White button for use on the black hero. */
+.btn-light { background: #fff; color: var(--ink); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+.btn-light:hover { background: #eee; }
+.btn-outline-light {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.btn-outline-light:hover { background: rgba(255, 255, 255, 0.1); }
 .btn-outline-dark {
   background: transparent;
   color: var(--ink);
@@ -528,6 +569,74 @@ img { max-width: 100%; display: block; }
 /* ---------- Store app: compact hero ---------- */
 .hero-compact { padding: 40px 0 28px; }
 .hero-compact h1 { font-size: clamp(38px, 10vw, 64px); }
+/* Dark hero so the shop's own dark logo sits on black, as designed. */
+.hero-dark {
+  background: var(--ink);
+  color: #fff;
+  border-bottom: 1px solid var(--ink);
+}
+.hero-dark .hero-eyebrow { color: rgba(255, 255, 255, 0.6); }
+.hero-dark .hero-tagline { color: #fff; }
+.hero-logo {
+  height: 168px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 18px;
+  background: var(--ink);
+  display: block;
+  margin-bottom: 20px;
+}
+.hero-dark .hero-stats-inline { color: rgba(255, 255, 255, 0.65); border-top-color: rgba(255, 255, 255, 0.16); }
+.hero-dark .hero-stats-inline strong { color: #fff; }
+
+/* ---------- Hot Selling / On Sale ---------- */
+.hot-flame { color: var(--hot); }
+.badge-sale {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--sale);
+  color: #fff;
+  flex-shrink: 0;
+}
+.sale-card {
+  border: 1.5px solid rgba(217, 43, 43, 0.35);
+  border-radius: var(--radius);
+  background: #fff5f5;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 700px) {
+  .sale-card { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+.sale-old {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.sale-new {
+  margin: 2px 0 0;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sale);
+  line-height: 1.1;
+}
+.sale-note { margin: 10px 0 0; font-size: 14px; color: var(--ink-soft); max-width: 520px; }
+.sale-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+.sale-actions .btn { flex: 1 1 160px; }
+@media (min-width: 700px) {
+  .sale-actions .btn { flex: 0 0 auto; }
+}
 .hero-stats-inline {
   display: flex;
   flex-wrap: wrap;

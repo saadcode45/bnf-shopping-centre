@@ -24,11 +24,11 @@ export default async function Home() {
     <>
       <header className="header">
         <div className="container header-inner">
-          <a className="brand" href="#top">
-            <span className="brand-name">BNF</span>
-            <span className="brand-tag">Shopping Centre</span>
+          <a className="brand brand-logo" href="#top" aria-label="BNF Shopping Centre — home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="BNF Shopping Centre" width="211" height="228" />
           </a>
-          <a className="btn btn-black btn-sm header-cta" href={waGeneral}>
+          <a className="btn btn-whatsapp btn-sm header-cta" href={waGeneral}>
             WhatsApp Order
           </a>
         </div>

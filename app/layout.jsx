@@ -10,6 +10,7 @@ export const metadata = {
       "Mens wear for customers who like to wear brands. Order on WhatsApp — price on WhatsApp.",
     type: "website",
   },
+  icons: { icon: "/logo.png", apple: "/logo.png" },
 };
 
 export const viewport = {

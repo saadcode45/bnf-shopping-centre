@@ -61,7 +61,7 @@ export default function ProductCard({ product: p, index = 0, saved, onToggleSave
         <div className="product-foot">
           <Price pricePkr={p.price_pkr} />
           <a
-            className="btn btn-black btn-sm product-order"
+            className="btn btn-whatsapp btn-sm product-order"
             href={waLink(p.ask)}
             onClick={(e) => e.stopPropagation()}
           >

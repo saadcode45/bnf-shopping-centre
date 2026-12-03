@@ -168,7 +168,7 @@ export default function Shop({ products, initialFilter = "All", onSelect, saved,
               : "Try a different word, or clear the search and browse the full shop."}
           </p>
           <div className="empty-actions">
-            <a className="btn btn-black btn-sm" href={waLink(`Salam BNF, I want to see the ${filter}. What is the price?`)}>
+            <a className="btn btn-whatsapp btn-sm" href={waLink(`Salam BNF, I want to see the ${filter}. What is the price?`)}>
               Ask on WhatsApp
             </a>
             <button className="btn btn-outline-dark btn-sm" onClick={() => { setQuery(""); setFilter("All"); }}>

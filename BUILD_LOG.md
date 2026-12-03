@@ -1,5 +1,23 @@
 # BNF Shopping Centre — build log
 
+## Status (2026-12-03, feedback fixes — logo, green WhatsApp, Hot Selling, On Sale)
+- ✅ Fixed per the user's feedback (see below), built locally clean, phone-checked at 360/390px, pushed to GitHub — live via the Vercel GitHub integration.
+- ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
+  The site works fully without it (bundled verified catalogue), and the
+  /admin price page shows a clear error until the table exists.
+
+## Feedback fixes (2026-12-03)
+User: "why you added shop admin button on website? white and black were main colors not all locked. whatsapp button should be green, hot selling section, on sale, some emojis only where they are needed thier logo. etc"
+1. Admin button REMOVED from the public site — no Admin button, link or tab anywhere visible (the only place it was: the Visit footer). The /admin route still exists as a hidden direct URL only, with no link to it from the site. No login yet — keep the URL private.
+2. Colours: black & white stay the MAIN colours; functional colour where needed — WhatsApp buttons green (#25D366, hover #1da851), SALE badge/price red (#d92b2b), Hot Selling flame orange (#ff6a00).
+3. WhatsApp green everywhere: header, hero, product cards, product sheet, TikTok Ask price, Order tab, Visit tab, Shop empty state.
+4. Hot Selling section on Home, first: the 3 most-watched TikTok items by verified view counts — Winter stock China shipment 29.2K, Winter new stock 17K, Baba tracksuit 11.9K. No invented "best seller" claims.
+5. On Sale section on Home: the ONLY verified sale — TikTok video shows 8500 crossed out to 3500, no product named, no currency shown. Shown honestly as "8,500 → 3,500" with the note that no product was named, linked to the sale video (video/7712479945812987157) and a green "Ask what's on sale" WhatsApp button. The 3500 is NOT attached to any product.
+6. Emojis: only one 🔥 on the Hot Selling heading; SALE is a red text badge, not an emoji. Everything else stays minimal stroke icons.
+7. The shop's own logo (uploaded by the user, public/logo.png, 211×228, black background) is now the header brand and the hero image, on black in both places, at natural aspect ratio — not stretched, recoloured or recreated. Also set as the favicon. No text-only "BNF" in the header any more.
+8. Kept: 6 footer tabs, product grid/search/sort/filters, detail sheet, Supabase price setup, no invented prices/products, glass tabs, mobile-first.
+- Phone check (local production build, headless Chromium, 360px + 390px): no sideways scroll; 0 admin links and no "admin" text anywhere on the public pages; header logo loads (44px) and hero logo loads (168px); favicon /logo.png; 8 green WhatsApp buttons on Home (computed rgb(37, 211, 102) = #25D366), sheet button green; Hot Selling 3 cards in views order; On Sale card with 8,500/3,500 and the sale-video link; 6 tabs fit, none truncated. Screenshots: /tmp/pwcheck/bnf4-390-hero.png, bnf4-390-hot.png. Live-URL check still needed after the Vercel deploy, with a cache-busting query.
+
 ## Status (2026-12-03, web-app redesign)
 - ✅ Rebuilt as a web app (see below) and built locally: Next.js 14.2.18, production build clean, no errors.
 - ✅ Pushed to GitHub: https://github.com/saadcode45/bnf-shopping-centre — branch `main`
