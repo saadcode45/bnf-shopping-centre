@@ -10,7 +10,11 @@
   transparent, dot 5×5 black rgb(10,10,10) visible under the active
   icon, tab switching moves the dot (Shop verified), no sideways
   scroll. Screenshot: /tmp/pwcheck/bnf5-360-home.png.
-- ⏳ Live verification pending — see below.
+- ✅ LIVE VERIFIED 2026-12-03 08:53 UTC: https://bnfshoppingcentre.vercel.app/?v=12
+  returns 200; served CSS (469826fba2a897e0.css) contains `.tab-dot`
+  and `.tab-active{background:transparent;color:var(--ink)}` — no
+  black pill. Old domain bnf-shopping-centre.vercel.app also 200.
+  Commit 2b8dee2.
 
 ## Footer tabs (2026-12-03) — icons only, dot indicator
 User: "Remove the text from footer buttons and instead of whole
