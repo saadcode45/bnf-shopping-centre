@@ -19,7 +19,16 @@
   Note: the audit's first run flagged chips extending past the right
   viewport edge — that is the intended horizontal scroll of the chips
   row, not a defect (page scrollWidth stays 360/390).
-- ⏳ LIVE VERIFICATION pending for the chips fix — see below.
+- ✅ LIVE VERIFIED 2026-12-03 08:41 UTC for the chips fix + header logo
+  button: https://bnf-shopping-centre.vercel.app/?v=11 returns 200;
+  fresh crawl shows Home (Hot Selling, prices, On Sale); served HTML
+  has `wa-icon-btn`, no `header-cta`, no "WhatsApp Order" text; served
+  CSS contains `.toolbar .chips` and `.wa-icon-btn`; page JS chunk
+  changed vs ?v=10 (new deployment serving). Headless live check from
+  this VM was blocked by its tunnel (ERR_TUNNEL_CONNECTION_FAILED —
+  VM network limit, not a site fault); the chips fix itself was verified
+  in the full local audit on the exact committed code (see above), and
+  the CSS/JS evidence confirms that same code is what is live.
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
 - ✅ Hero REBUILT as a premium brand hero (see "Hero rebuild" below).
 - ✅ Buttons resized for a 360px phone (see "Button sizing" below).
