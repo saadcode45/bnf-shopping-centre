@@ -13,10 +13,13 @@ import {
   OWNER_EMAIL,
   getStudioClient,
   studioConfigured,
+  studioConsumeRecovery,
+  studioRequestPasswordReset,
   studioSession,
   studioSetupStatus,
   studioSignIn,
   studioSignOut,
+  studioUpdatePassword,
 } from "../../lib/studio";
 import { TIKTOK, WA_DISPLAY, formatPrice } from "../../lib/products";
 import ProductsTab, { SaleTab } from "./products";
@@ -241,6 +244,17 @@ export default function StudioPage() {
   const [email, setEmail] = useState(OWNER_EMAIL);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  // Password recovery: Supabase reset links land on /studio with a
+  // recovery token in the URL hash (#access_token=...&type=recovery).
+  // recoveryMode "ready" shows the set-new-password form instead of
+  // the login/dashboard; recoveryError holds an expired/invalid token.
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryError, setRecoveryError] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [recoveryStatus, setRecoveryStatus] = useState("");
+  const [forgotSent, setForgotSent] = useState(false);
+  const [forgotBusy, setForgotBusy] = useState(false);
   const [tab, setTab] = useState("dashboard");
   const [setup, setSetup] = useState({});
   const [products, setProducts] = useState([]);
@@ -281,6 +295,16 @@ export default function StudioPage() {
 
   useEffect(() => {
     let alive = true;
+    // First catch a password-recovery token in the URL, if this visit
+    // came from a reset email. Only then check the normal session.
+    studioConsumeRecovery().then((rec) => {
+      if (!alive) return;
+      if (rec.recovery) setRecoveryMode(true);
+      if (rec.error) {
+        setRecoveryError(rec.error);
+        setRecoveryMode(true);
+      }
+    });
     studioSession().then((u) => {
       if (!alive) return;
       setUser(u);
@@ -309,6 +333,42 @@ export default function StudioPage() {
     else setPassword("");
   };
 
+  const requestReset = async () => {
+    setForgotBusy(true);
+    setAuthError("");
+    const { error } = await studioRequestPasswordReset();
+    setForgotBusy(false);
+    if (error) setAuthError(error);
+    else setForgotSent(true);
+  };
+
+  const saveNewPassword = async (e) => {
+    e.preventDefault();
+    setRecoveryStatus("");
+    if (newPassword.length < 6) {
+      setRecoveryStatus("Use at least 6 characters for the new password.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setRecoveryStatus("The two passwords do not match.");
+      return;
+    }
+    setRecoveryStatus("Saving…");
+    const { error } = await studioUpdatePassword(newPassword);
+    if (error) {
+      setRecoveryStatus(`Could not set the new password: ${error}`);
+      return;
+    }
+    // Password set — enter the dashboard with the fresh session.
+    setNewPassword("");
+    setConfirmPassword("");
+    setRecoveryMode(false);
+    setRecoveryError("");
+    const u = await studioSession();
+    setUser(u);
+    if (u) reload();
+  };
+
   if (authLoading) {
     return (
       <main className="st-login-wrap">
@@ -324,6 +384,55 @@ export default function StudioPage() {
           <h1>BNF Studio</h1>
           <p>Supabase is not configured on this site (missing env vars). Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel → Project Settings → Environment Variables, then redeploy.</p>
         </div>
+      </main>
+    );
+  }
+
+  if (recoveryMode) {
+    return (
+      <main className="st-login-wrap">
+        <form className="st-login" onSubmit={saveNewPassword}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="st-login-logo" src="/logo-transparent.png" alt="BNF Shopping Centre" />
+          <h1>Set a new password</h1>
+          <p className="st-note">For the owner account {OWNER_EMAIL}. After saving, you go straight into the studio.</p>
+          {recoveryError ? (
+            <>
+              <p className="st-error">{recoveryError}</p>
+              <button
+                type="button"
+                className="btn btn-black btn-block"
+                disabled={forgotBusy}
+                onClick={async () => {
+                  setForgotBusy(true);
+                  const { error } = await studioRequestPasswordReset();
+                  setForgotBusy(false);
+                  if (error) setRecoveryError(error);
+                  else {
+                    setRecoveryError("");
+                    setForgotSent(true);
+                  }
+                }}
+              >
+                {forgotBusy ? "Sending…" : "Send a new reset link"}
+              </button>
+              {forgotSent && <p className="st-note">Check your email — the new link is valid for 60 minutes.</p>}
+            </>
+          ) : (
+            <>
+              <label className="st-field">
+                <span>New password</span>
+                <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" required />
+              </label>
+              <label className="st-field">
+                <span>Confirm new password</span>
+                <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" required />
+              </label>
+              {recoveryStatus && <p className={recoveryStatus === "Saving…" ? "st-note" : "st-error"}>{recoveryStatus}</p>}
+              <button type="submit" className="btn btn-black btn-block">Save new password</button>
+            </>
+          )}
+        </form>
       </main>
     );
   }
@@ -346,6 +455,12 @@ export default function StudioPage() {
           </label>
           {authError && <p className="st-error">{authError}</p>}
           <button type="submit" className="btn btn-black btn-block">Sign in</button>
+          <p className="st-note">
+            <button type="button" className="st-link" disabled={forgotBusy} onClick={requestReset}>
+              {forgotBusy ? "Sending…" : "Forgot password?"}
+            </button>
+            {forgotSent && <span> Check your email — the reset link is valid for 60 minutes.</span>}
+          </p>
           <p className="st-note">
             No account yet? Create it in Supabase → Authentication → Add user → {OWNER_EMAIL} (tick “Auto Confirm User”). The public site is unaffected — this login only opens the studio.
           </p>

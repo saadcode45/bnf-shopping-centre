@@ -601,3 +601,31 @@ to any product.
   wa.me/923116471209. NO prices anywhere on the site. No invented
   products, sizes, colours (except waistcoat 12 colours, verified) or
   testimonials. No stock photos used as product photos.
+
+## Password-reset fix (2026-12-03, live ?v=17)
+- Bug: Supabase reset links went to http://localhost:3000 (project Auth Site URL
+  was still the localhost default — fixed separately in the Supabase dashboard)
+  AND /studio had no recovery handling at all, so even a correct link had
+  nowhere to land.
+- Fix in lib/studio.js: STUDIO_URL constant
+  (https://bnfshoppingcentre.vercel.app/studio); studioRequestPasswordReset()
+  sends resetPasswordForEmail(OWNER_EMAIL, { redirectTo: STUDIO_URL });
+  studioConsumeRecovery() parses the recovery token from the URL hash
+  (the client has detectSessionInUrl: false, so it must be done manually),
+  calls setSession, verifies the owner email, then strips the token from the
+  URL immediately; studioUpdatePassword() calls updateUser({ password }).
+  No password is hardcoded, no token is logged.
+- Fix in app/studio/page.jsx: on load, recovery is detected before the normal
+  session check; a recovery visit shows a "Set a new password" form (new +
+  confirm, min 6 chars) and signs the owner straight into the dashboard on
+  success; an expired/invalid token shows a clear error plus a "Send a new
+  reset link" button. The login form has a "Forgot password?" link that sends
+  the reset email and shows "Check your email — the reset link is valid for
+  60 minutes."
+- Build clean (Next.js 14). Local check: /studio serves 200 and the built
+  studio chunk contains "Forgot password?", "Set a new password", the
+  type=recovery handling, updateUser and resetPasswordForEmail. A real reset
+  end-to-end was NOT tested (needs the owner's email link) — the owner must
+  request a fresh reset link from /studio, since the old localhost link is
+  dead.
+- Pushed to GitHub main; Vercel auto-deploys to bnfshoppingcentre.
