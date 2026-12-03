@@ -14,7 +14,13 @@
   wa.me/923116471209, qty + → Rs 8,497, badge 3, cart still there
   after reload. Screenshots: /tmp/pwcheck/bnf6-hero-360.png (hero +
   header cart badge visible).
-- ⏳ Live verification of this build (?v=9) still to do after push.
+- ✅ LIVE VERIFIED 2026-12-03 08:28 UTC: https://bnf-shopping-centre.vercel.app/?v=9
+  returns 200; served HTML contains the new hero ("Winter /
+  Arrivals" spans, "Shop Winter", hero-winter.jpg) and the new
+  product images; fresh crawl shows product images rendering
+  (winter-china-shipment, winter-new-stock, baba-tracksuit), prices
+  Rs 2,499 / Rs 2,999 / Rs 1,999 on the cards, and the On Sale
+  8,500 → 3,500 card unchanged. Commit b91bad7.
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
   The site works fully without it (bundled verified catalogue), and the
   /admin price page shows a clear error until the table exists.
