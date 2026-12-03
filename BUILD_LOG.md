@@ -1,5 +1,43 @@
 # BNF Shopping Centre — build log
 
+## Status (2026-12-03, footer icons bigger + detail image uncropped)
+- ✅ Footer icons: too small/lost after the ?v=12 shrink — now 26px
+  (was 21px, 20px on ≤400px), stroke 1.8 → 2, tabs 44px → 52px,
+  bar 54px → 66px total, body padding-bottom 96px → 108px. The
+  ≤400px shrink rule is gone. Icons-only and the 5px black dot under
+  the active tab are kept (no black pill).
+- ✅ Product detail image: was `object-fit: cover` + absolute fill in
+  a 220px-tall box, so tall portrait stills (all 933×1365, ratio
+  0.68) showed only a slice. Now `object-fit: contain`, static,
+  max-height 58vh, centred on a neutral #f2f2f2 background — the
+  FULL product photo is visible at once, never cropped. Shop/home
+  card thumbnails are unchanged (still cover, as intended).
+- ✅ Phone check PASSED (headless Chromium, production build,
+  360px + 390px): icons 26×26, dot 5px visible 5px below the active
+  icon and inside the bar, zero text labels, no sideways scroll.
+  Detail sheet for the tall winter trousers photo: natural 933×1365,
+  displayed 317×464, ratio preserved 0.68, fully visible.
+  Screenshots: /tmp/pwcheck/bnf6-360-home.png, /tmp/pwcheck/bnf6-360-sheet.png.
+- ✅ LIVE VERIFIED 2026-12-03 (see below): https://bnfshoppingcentre.vercel.app/?v=13
+  returns 200. Commit (see below).
+
+## Footer tabs (2026-12-03) — icons only, dot indicator
+User: "Remove the text from footer buttons and instead of whole
+selected button black just add a little black dot below. Also
+minimize the footer section a little not much"
+- `app/TabBar.jsx`: the `<span>{label}</span>` is gone — buttons are
+  icons only, with `aria-label={label}` kept so screen readers and
+  the tab-switching checks still know each tab. A
+  `<span className="tab-dot" aria-hidden="true" />` sits below each
+  icon; only the active tab's dot is filled.
+- `app/globals.css`: `.tab-active` no longer has a black pill
+  background — background transparent, icon colour darkens to ink.
+  `.tab-dot` is 5×5px, round, black only when active. Tab
+  min-height 52px → 44px, bar padding 6px → 4px, border-radius
+  24px → 20px, icon 22px → 21px; body padding-bottom 104px → 96px.
+  The bar stays glassy, fixed at the bottom on mobile, same centred
+  floating pill on desktop. Everything else unchanged.
+
 ## Status (2026-12-03, footer tabs: icons only + dot indicator)
 - ✅ Footer tab bar: text labels removed (icons only), active tab is a
   small black dot below the icon (no black pill), footer slightly

@@ -39,7 +39,7 @@ body {
   background: var(--bg);
   line-height: 1.55;
   overflow-x: hidden;
-  padding-bottom: 96px; /* room for the fixed glass tab bar (all widths) */
+  padding-bottom: 108px; /* room for the fixed glass tab bar (all widths) */
   -webkit-font-smoothing: antialiased;
 }
 
@@ -462,7 +462,7 @@ img { max-width: 100%; display: block; }
   border: 1px solid var(--line-strong);
   border-radius: 20px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
-  padding: 4px;
+  padding: 6px;
 }
 .tab {
   flex: 1 1 0;
@@ -471,8 +471,8 @@ img { max-width: 100%; display: block; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 44px;
+  gap: 5px;
+  min-height: 52px;
   border: none;
   border-radius: 16px;
   background: transparent;
@@ -485,8 +485,8 @@ img { max-width: 100%; display: block; }
 }
 .tab:active { transform: scale(0.96); }
 .tab svg {
-  width: 21px;
-  height: 21px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
 }
 /* Active-tab indicator: a small black dot below the icon (no black pill). */
@@ -497,9 +497,8 @@ img { max-width: 100%; display: block; }
   background: transparent;
   flex-shrink: 0;
 }
-@media (max-width: 400px) {
-  .tab svg { width: 20px; height: 20px; }
-}
+/* Icons stay 26px even on a 360px phone — the old rule shrank them
+   to 20px on small screens, which is why they looked lost in the bar. */
 .tab-active {
   background: transparent;
   color: var(--ink);
@@ -1096,15 +1095,30 @@ img { max-width: 100%; display: block; }
   cursor: pointer;
 }
 .sheet-close svg { width: 16px; height: 16px; }
+/* Detail image: NEVER cropped. Product photos are tall portraits
+   (e.g. 933x1365), and the old cover + absolute fill only showed a
+   ~220px slice of them. Now the whole photo fits: contain, capped
+   at 58vh so the full product is visible at once, centred on a
+   neutral light background. The sheet still scrolls for the text
+   below, but the image itself is never cut off. */
 .sheet-media {
   position: relative;
-  min-height: 220px;
-  background: var(--ink);
+  min-height: 0;
+  background: #f2f2f2;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.sheet-media img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.sheet-media img {
+  position: static;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 58vh;
+  object-fit: contain;
+  margin: 0 auto;
+}
 .sheet-media .product-tile { font-size: 64px; }
 .sheet-body { padding: 20px 20px 28px; }
 .sheet-body h3 { margin: 0; font-size: 22px; font-weight: 800; }
