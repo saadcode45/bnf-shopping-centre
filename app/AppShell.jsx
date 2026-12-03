@@ -231,7 +231,7 @@ export default function AppShell({ products }) {
               <p className="section-lead" style={{ marginTop: -6 }}>Most watched on the shop&apos;s TikTok.</p>
               <div className="product-grid">
                 {hot.map((p, i) => (
-                  <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} onAdd={addToCart} />
+                  <ProductCard key={p.slug} product={p} index={i} onSelect={setSelected} onAdd={addToCart} />
                 ))}
               </div>
               <div className="view-head" style={{ marginTop: 32 }}>
@@ -240,7 +240,7 @@ export default function AppShell({ products }) {
               </div>
               <div className="product-grid">
                 {winter.map((p, i) => (
-                  <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} onAdd={addToCart} />
+                  <ProductCard key={p.slug} product={p} index={i} onSelect={setSelected} onAdd={addToCart} />
                 ))}
               </div>
 
@@ -278,8 +278,6 @@ export default function AppShell({ products }) {
               products={products}
               initialFilter={shopFilter}
               onSelect={setSelected}
-              saved={saved}
-              onToggleSaved={toggleSaved}
               onAdd={addToCart}
             />
           </div>
@@ -571,6 +569,13 @@ export default function AppShell({ products }) {
                   <IconPlay /> Watch on TikTok
                 </a>
               )}
+              <button
+                type="button"
+                className="btn btn-outline-dark btn-block"
+                onClick={(e) => toggleSaved(e, selected.slug)}
+              >
+                {saved.includes(selected.slug) ? "Saved ✓ — tap to remove" : "Save this style"}
+              </button>
               <p className="sheet-meta">
                 Saddar Bazaar, Layyah Road, Chowk Azam · WhatsApp 03116471209 · No account needed — order straight on WhatsApp.
               </p>

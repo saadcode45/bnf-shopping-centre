@@ -1,6 +1,6 @@
 "use client";
 
-import { formatPrice, waLink } from "../lib/products";
+import { formatPrice } from "../lib/products";
 
 export function IconHeart({ filled }) {
   return (
@@ -24,14 +24,19 @@ export function Price({ pricePkr }) {
   return <span className="price-ask">Price on WhatsApp</span>;
 }
 
-// One product card, shared by the Shop grid and the Home featured row.
+// One clean product card, shared by the Shop grid/list and the Home
+// featured rows. Matches the approved Shop mockups: photo, ONE badge
+// only, name, price, one black Add pill — nothing else on the card.
+// Save / Watch on TikTok / Order on WhatsApp live in the product
+// detail sheet that opens when the card is tapped, so they are never
+// lost, just not crowding the card.
 // Product photos are stills from BNF's own TikTok videos for each
 // product (one generic winter jacket photo for winter-new-stock) —
 // real frames of the actual stock, standing in until the shop supplies
-// proper product photos. The TikTok "Watch" link stays on every card.
+// proper product photos.
 import { useState } from "react";
 
-export default function ProductCard({ product: p, index = 0, saved, onToggleSaved, onSelect, onAdd }) {
+export default function ProductCard({ product: p, index = 0, layout = "grid", onSelect, onAdd }) {
   const [added, setAdded] = useState(false);
   const handleAdd = (e) => {
     e.stopPropagation();
@@ -39,6 +44,13 @@ export default function ProductCard({ product: p, index = 0, saved, onToggleSave
     setAdded(true);
     setTimeout(() => setAdded(false), 1200);
   };
+  // ONE badge only: verified TikTok views when the product has them,
+  // otherwise "New in" for new arrivals. Never both stacked.
+  const badge = p.views ? (
+    <span className="badge badge-views">{p.views}</span>
+  ) : p.isNew ? (
+    <span className="badge badge-new">New in</span>
+  ) : null;
   return (
     <article
       className="product-card"
@@ -52,39 +64,20 @@ export default function ProductCard({ product: p, index = 0, saved, onToggleSave
         ) : (
           <span className="product-tile" aria-hidden="true">{p.tile}</span>
         )}
-        {p.isNew && <span className="badge badge-new">New in</span>}
-        {p.views && <span className="badge badge-views" style={p.isNew ? { top: 48 } : undefined}>{p.views}</span>}
-        <button
-          className={`save-btn${saved?.includes(p.slug) ? " save-btn-active" : ""}`}
-          onClick={(e) => { e.stopPropagation(); onToggleSaved?.(e, p.slug); }}
-          aria-label={saved?.includes(p.slug) ? `Remove ${p.title} from saved` : `Save ${p.title}`}
-        >
-          <IconHeart filled={saved?.includes(p.slug)} />
-        </button>
-        {p.tiktok_url && (
-          <span className="media-play" aria-hidden="true"><IconPlay /> TikTok</span>
-        )}
+        {badge}
       </div>
       <div className="product-body">
-        <p className="product-cat">{p.category}</p>
         <h3>{p.title}</h3>
-        <p className="product-note">{p.note}</p>
+        {layout === "list" && <p className="product-note">{p.note}</p>}
         <div className="product-foot">
           <Price pricePkr={p.price_pkr} />
           <button
             type="button"
-            className="btn btn-outline-dark btn-sm product-add"
+            className="btn btn-black btn-sm product-add"
             onClick={handleAdd}
           >
-            {added ? "Added ✓" : "Add to Cart"}
+            {added ? "Added ✓" : "Add"}
           </button>
-          <a
-            className="btn btn-whatsapp btn-sm product-order"
-            href={waLink(p.ask)}
-            onClick={(e) => e.stopPropagation()}
-          >
-            Order
-          </a>
         </div>
       </div>
     </article>

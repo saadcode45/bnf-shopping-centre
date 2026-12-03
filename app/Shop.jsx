@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import ProductCard from "./ProductCard";
 import {
   FILTERS,
-  TIKTOK,
-  categories,
   matchesFilter,
   waLink,
 } from "../lib/products";
@@ -44,14 +42,16 @@ function IconList() {
   );
 }
 
-// The Shop tab of the app: search, filters, sort, product grid.
-// Product detail opens through onSelect (the sheet lives in AppShell,
-// so a product tapped on Home opens the same detail).
-export default function Shop({ products, initialFilter = "All", onSelect, saved, onToggleSaved, onAdd }) {
+// The Shop tab of the app: search, filters, sort, product grid/list.
+// No "Shop" heading and no styles count — the tab opens straight into
+// the controls and the products. Product detail opens through onSelect
+// (the sheet lives in AppShell, so a product tapped on Home opens the
+// same detail).
+export default function Shop({ products, initialFilter = "All", onSelect, onAdd }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(initialFilter);
   const [sort, setSort] = useState("featured");
-  const [density, setDensity] = useState("grid");
+  const [layout, setLayout] = useState("grid");
 
   const counts = useMemo(() => {
     const c = { All: products.length };
@@ -92,23 +92,9 @@ export default function Shop({ products, initialFilter = "All", onSelect, saved,
 
   return (
     <div className="shop">
-      <div className="shop-head">
-        <div>
-          <h2>Shop</h2>
-          <p className="shop-count">
-            {visible.length} of {products.length} styles
-            {filter !== "All" ? ` · ${filter}` : ""}
-            {saved?.length > 0 ? ` · ${saved.length} saved` : ""}
-          </p>
-        </div>
-        <a className="shop-tiktok" href={TIKTOK} target="_blank" rel="noreferrer">
-          @bnfshoppingcentre209
-        </a>
-      </div>
-
-      {/* Toolbar is sticky: search + sort + chips all live INSIDE it, so
-          the chips can never slide underneath it while scrolling (that
-          was clipping them halfway on phones). */}
+      {/* Toolbar is sticky: search + sort + layout + chips all live
+          INSIDE it, so the chips can never slide underneath it while
+          scrolling (that was clipping them halfway on phones). */}
       <div className="toolbar">
         <label className="search">
           <IconSearch />
@@ -137,12 +123,20 @@ export default function Shop({ products, initialFilter = "All", onSelect, saved,
               <option value="az">Name A–Z</option>
             </select>
           </label>
-          <div className="density" role="group" aria-label="Grid density">
-            <button className={density === "grid" ? "density-active" : ""} onClick={() => setDensity("grid")} aria-label="Grid view">
-              <IconGrid />
+          <div className="layout-toggle" role="group" aria-label="Shop layout">
+            <button
+              className={layout === "grid" ? "layout-active" : ""}
+              onClick={() => setLayout("grid")}
+              aria-pressed={layout === "grid"}
+            >
+              <IconGrid /> Grid
             </button>
-            <button className={density === "list" ? "density-active" : ""} onClick={() => setDensity("list")} aria-label="List view">
-              <IconList />
+            <button
+              className={layout === "list" ? "layout-active" : ""}
+              onClick={() => setLayout("list")}
+              aria-pressed={layout === "list"}
+            >
+              <IconList /> List
             </button>
           </div>
         </div>
@@ -180,9 +174,9 @@ export default function Shop({ products, initialFilter = "All", onSelect, saved,
           </div>
         </div>
       ) : (
-        <div className={`product-grid${density === "list" ? " product-list" : ""}`}>
+        <div className={`product-grid${layout === "list" ? " product-list" : ""}`}>
           {visible.map((p, i) => (
-            <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={onToggleSaved} onSelect={onSelect} onAdd={onAdd} />
+            <ProductCard key={p.slug} product={p} index={i} layout={layout} onSelect={onSelect} onAdd={onAdd} />
           ))}
         </div>
       )}

@@ -1,5 +1,57 @@
 # BNF Shopping Centre — build log
 
+## Status (2026-12-03, Shop rebuild: Grid + List, no header)
+- ✅ Shop tab rebuilt with BOTH layouts and a selector (user: "Build
+  both. Add an option to select. Grid or List. Remove that Shop and 9
+  styles from hero", 2026-12-03). Follows the two approved sample
+  mockups (grid + list) in the repo root
+  (media-generation-bnf-shop-*-mockup-*.webp) — real products, real
+  TikTok stills, existing sample prices only; the mockups' invented
+  prices/badges (Rs 1,899, Rs 4,299, SALE/HOT) were NOT used.
+  - Header REMOVED: no "Shop" heading, no "9 styles" / "9 of 9
+    styles" count, no @bnfshoppingcentre209 pill on the Shop tab.
+    The tab opens straight into search / sort / layout / chips.
+  - Grid (default): clean 2-column grid at 360–390px. Each card:
+    real photo (4:5), ONE badge only (verified TikTok views when the
+    product has them, else "New in" — never both stacked), name,
+    price (or "Price on WhatsApp"), ONE black Add pill. No heart, no
+    TikTok button, no Order button on the card.
+  - List: one product per row — square real photo left, name +
+    one-line note + price + black Add pill right. Same one-badge
+    rule, same tap-to-open-detail behaviour.
+  - Grid / List selector: labelled toggle (icon + "Grid" / "List")
+    in the toolbar next to Sort; active side is black. Default Grid.
+  - Toolbar decluttered: search (kept), compact Sort (same 6
+    options), one scrollable chip row with a right-edge fade so it
+    reads as scrollable instead of cut off. Search, chips and sort
+    all still work exactly as before.
+  - Save is not lost: the card heart is gone, so the detail sheet
+    gained a "Save this style" / "Saved ✓" toggle (same saved list).
+    Sheet still has Add to Cart, Order on WhatsApp, Watch on TikTok,
+    and the full uncropped photo.
+  - Home rows use the same shared ProductCard, so they got the clean
+    card too (one badge, one Add pill) — no other Home change.
+  - Fit fix found in the visual check: price + Add side by side
+    truncated the price to "Rs 2,..." on 160px-wide grid cards. In
+    grid mode the price now sits on its own line with a full-width
+    Add pill below it; list rows keep price + Add in one row.
+- ✅ Phone check PASSED (headless Chromium, production build,
+  /tmp/pwcheck/check-bnf8.js): 46/46 checks at 360px and 390px —
+  no "Shop" heading / styles count, Grid/List toggle switches
+  layouts, 9 cards/rows in each, max one badge per card, no heart /
+  TikTok pill / Order on cards, Add fits, search "denim" → 2 cards,
+  Winter chip → 2 cards, sort price low→high puts Rs 1,499 first, no
+  sideways scroll in either layout, last card fully visible above
+  the footer at max scroll, card tap opens the sheet with the full
+  uncropped photo (ratio 0.75 = 0.75) and a Save button, Home cards
+  clean. Screenshots: /tmp/pwcheck/bnf8-360-shop-grid.png,
+  bnf8-360-shop-list.png, bnf8-360-sheet.png (+ 390px set).
+  Note: two "last card" checks first failed only because the check
+  script's scrollTo was caught mid-animation by the site's smooth
+  scrolling — re-measured with instant scroll, the last card clears
+  the footer with room to spare (bottom 575px vs footer top 722px).
+  Not a site defect.
+
 ## Status (2026-12-03, shoppable TikTok feed)
 - ✅ TikTok tab rebuilt as a shoppable video feed (user approved the
   plan in chat, 2026-12-03): the old plain text list of drops is gone.

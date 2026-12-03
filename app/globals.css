@@ -850,34 +850,8 @@ img { max-width: 100%; display: block; }
 }
 .hero-stats-inline strong { color: var(--ink); font-size: 15px; }
 
-/* ---------- Store: toolbar, search, sort, density ---------- */
-.shop { padding: 28px 0 56px; }
-.shop-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.shop-head h2 {
-  margin: 0;
-  font-size: clamp(26px, 6.5vw, 34px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-.shop-count { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-.shop-tiktok {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 8px 14px;
-}
-.shop-tiktok svg { width: 16px; height: 16px; }
+/* ---------- Store: toolbar, search, sort, layout ---------- */
+.shop { padding: 4px 0 56px; }
 
 .toolbar {
   position: sticky;
@@ -957,20 +931,24 @@ img { max-width: 100%; display: block; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.density { display: flex; flex-shrink: 0; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; background: #fff; }
-.density button {
+.layout-toggle { display: flex; flex-shrink: 0; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; background: #fff; }
+.layout-toggle button {
   border: none;
   background: transparent;
-  width: 44px;
   min-height: 44px;
-  display: flex;
+  padding: 0 14px;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
   cursor: pointer;
   color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  white-space: nowrap;
 }
-.density button svg { width: 20px; height: 20px; }
-.density-active { background: var(--ink) !important; color: #fff !important; }
+.layout-toggle button svg { width: 18px; height: 18px; }
+.layout-active { background: var(--ink) !important; color: #fff !important; }
 
 /* ---------- Filter chips ---------- */
 .chips {
@@ -989,6 +967,8 @@ img { max-width: 100%; display: block; }
 .toolbar .chips {
   margin: 12px -20px 0;
   padding: 0 20px 2px;
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 88%, transparent 100%);
 }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
@@ -1042,11 +1022,12 @@ img { max-width: 100%; display: block; }
   to { opacity: 1; transform: none; }
 }
 .product-list .product-card { flex-direction: row; }
-.product-list .product-media { width: 42%; flex-shrink: 0; min-height: 170px; }
-.product-list .product-body { flex: 1; }
+.product-list .product-media { width: 120px; flex-shrink: 0; aspect-ratio: 1; }
+.product-list .product-body { flex: 1; min-width: 0; padding: 12px 14px; }
+.product-list .product-body h3 { font-size: 15px; }
 .product-media {
   position: relative;
-  min-height: 168px;
+  aspect-ratio: 4 / 5;
   background: var(--ink);
   display: flex;
   align-items: center;
@@ -1072,45 +1053,7 @@ img { max-width: 100%; display: block; }
 }
 .badge-new { top: 10px; left: 10px; background: #fff; color: var(--ink); }
 .badge-views { top: 10px; left: 10px; background: rgba(0,0,0,0.55); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.save-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.4);
-  background: rgba(255,255,255,0.85);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--ink);
-}
-.save-btn svg { width: 18px; height: 18px; }
-.save-btn-active { background: var(--ink); color: #fff; border-color: var(--ink); }
-.media-play {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 800;
-  color: #fff;
-  background: rgba(0,0,0,0.55);
-  border-radius: 999px;
-  padding: 5px 9px;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-.media-play svg { width: 12px; height: 12px; }
-.product-body { display: flex; flex-direction: column; flex: 1; padding: 14px; }
+.product-body { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 12px 14px 14px; }
 .product-cat {
   margin: 0 0 2px;
   font-size: 11px;
@@ -1119,23 +1062,42 @@ img { max-width: 100%; display: block; }
   text-transform: uppercase;
   color: var(--faint);
 }
-.product-body h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.product-body h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .product-note {
-  margin: 4px 0 12px;
+  margin: 2px 0 8px;
   font-size: 13px;
   color: var(--muted);
-  flex: 1;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .product-foot {
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+/* Grid cards are ~160px wide at 360px, so price + Add side by side
+   truncates the price ("Rs 2,..."). In grid mode the price sits on
+   its own line and Add goes full-width below it — always fully
+   readable, at any price length. List rows are wide enough for one row. */
+.product-grid:not(.product-list) .product-foot {
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
-  margin-top: auto;
+}
+.product-grid:not(.product-list) .product-add { width: 100%; }
+.product-foot .price, .product-foot .price-ask { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-add {
+  flex-shrink: 0;
+  min-height: 36px !important;
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
 }
 .price { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
 .price-ask { font-size: 13px; font-weight: 700; color: var(--muted); }
