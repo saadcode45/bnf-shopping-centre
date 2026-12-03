@@ -1,5 +1,34 @@
 # BNF Shopping Centre — build log
 
+## Status (2026-12-03, footer tabs: icons only + dot indicator)
+- ✅ Footer tab bar: text labels removed (icons only), active tab is a
+  small black dot below the icon (no black pill), footer slightly
+  more compact — bar 54px tall (was ~64px), tabs 44px (was 52px).
+- ✅ Phone check PASSED (headless Chromium, production build,
+  360px + 390px): 6 tabs, zero text labels, aria-labels intact
+  (Home/Shop/Categories/TikTok/Order/Visit), active background
+  transparent, dot 5×5 black rgb(10,10,10) visible under the active
+  icon, tab switching moves the dot (Shop verified), no sideways
+  scroll. Screenshot: /tmp/pwcheck/bnf5-360-home.png.
+- ⏳ Live verification pending — see below.
+
+## Footer tabs (2026-12-03) — icons only, dot indicator
+User: "Remove the text from footer buttons and instead of whole
+selected button black just add a little black dot below. Also
+minimize the footer section a little not much"
+- `app/TabBar.jsx`: the `<span>{label}</span>` is gone — buttons are
+  icons only, with `aria-label={label}` kept so screen readers and
+  the tab-switching checks still know each tab. A
+  `<span className="tab-dot" aria-hidden="true" />` sits below each
+  icon; only the active tab's dot is filled.
+- `app/globals.css`: `.tab-active` no longer has a black pill
+  background — background transparent, icon colour darkens to ink.
+  `.tab-dot` is 5×5px, round, black only when active. Tab
+  min-height 52px → 44px, bar padding 6px → 4px, border-radius
+  24px → 20px, icon 22px → 21px; body padding-bottom 104px → 96px.
+  The bar stays glassy, fixed at the bottom on mobile, same centred
+  floating pill on desktop. Everything else unchanged.
+
 ## Status (2026-12-03, header WhatsApp logo button + mobile fit)
 - ✅ Header: big "WhatsApp Order" text button removed, replaced with a
   compact green WhatsApp logo button (see "Header WhatsApp logo" below).

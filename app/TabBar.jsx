@@ -2,7 +2,8 @@
 
 // The app's main navigation: a fixed glass tab bar, visible on mobile
 // and desktop. Tapping a tab switches the view instantly (no scrolling
-// through a long page). Active tab is a black pill.
+// through a long page). Icons only — no text labels. The active tab is
+// marked with a small black dot below its icon, not a black pill.
 function IconHome() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -70,10 +71,11 @@ export default function TabBar({ active, onSelect }) {
           type="button"
           className={`tab${active === id ? " tab-active" : ""}`}
           onClick={() => onSelect(id)}
+          aria-label={label}
           aria-current={active === id ? "page" : undefined}
         >
           <Icon />
-          <span>{label}</span>
+          <span className="tab-dot" aria-hidden="true" />
         </button>
       ))}
     </nav>
