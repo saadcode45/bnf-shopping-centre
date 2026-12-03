@@ -2,6 +2,7 @@
 
 ## Status (2026-12-03, feedback fixes — logo, green WhatsApp, Hot Selling, On Sale)
 - ✅ Fixed per the user's feedback (see below), built locally clean, phone-checked at 360/390px, pushed to GitHub — live via the Vercel GitHub integration.
+- ✅ LIVE VERIFIED 2026-12-03 07:44 UTC: https://bnf-shopping-centre.vercel.app/?v=5 crawled fresh — Hot Selling in views order (China shipment 29.2K, Winter new stock 17K, Baba tracksuit 11.9K) and On Sale (SALE, 8,500 → 3,500, honest "no product named" note) both render; no "admin" text in the crawled page. Commit 48e3e82.
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
   The site works fully without it (bundled verified catalogue), and the
   /admin price page shows a clear error until the table exists.
