@@ -9,11 +9,12 @@ import {
   SALE_VIDEO_URL,
   TIKTOK,
   WA_DISPLAY,
+  WA_NUMBER,
   categories,
+  effectivePrice,
   formatPrice,
-  waGeneral,
-  waLink,
 } from "../lib/products";
+import { logOrderIntent } from "../lib/supabase";
 
 function IconClose() {
   return (
@@ -43,7 +44,18 @@ function IconWhatsApp() {
 // BNF as a mobile web app: one screen per tab, no long article scroll.
 // Tabs: Home / Shop / Categories / TikTok / Order / Visit. Tapping a tab
 // switches the view instantly; the glass tab bar is the navigation.
-export default function AppShell({ products }) {
+// `settings` / `categories` / `filters` come from Supabase when the
+// dashboard tables exist (edited in /studio); otherwise the bundled
+// values are used, so the site always works.
+export default function AppShell({ products, settings, categories: liveCategories, filters }) {
+  // Site content from /studio settings, with bundled fallbacks.
+  const S = settings || {};
+  const waNum = S.wa_number || WA_NUMBER;
+  const waDisp = S.wa_display || WA_DISPLAY;
+  const waL = (m) => `https://wa.me/${waNum}?text=${encodeURIComponent(m)}`;
+  const waGen = waL("Salam BNF Shopping Centre, I want to order. Please share prices.");
+  const cats = liveCategories?.length ? liveCategories : categories;
+  const shopFilters = filters?.length ? filters : null;
   const [tab, setTab] = useState("home");
   const [shopFilter, setShopFilter] = useState("All");
   const [saved, setSaved] = useState([]);
@@ -105,11 +117,11 @@ export default function AppShell({ products }) {
   // Total sums priced items only; an item with no price is confirmed
   // on WhatsApp and flagged under the total (every product currently
   // carries a sample price, so this is a safety net, not the norm).
-  const cartUnpriced = cartItems.some((i) => !formatPrice(i.price_pkr));
-  const cartTotal = cartItems.reduce((n, i) => n + (Number(i.price_pkr) || 0) * i.qty, 0);
-  const cartWaLink = waLink(
+  const cartUnpriced = cartItems.some((i) => !formatPrice(effectivePrice(i)));
+  const cartTotal = cartItems.reduce((n, i) => n + (Number(effectivePrice(i)) || 0) * i.qty, 0);
+  const cartWaLink = waL(
     `Salam BNF Shopping Centre, I want to order:\n${cartItems
-      .map((i) => `• ${i.title} x${i.qty} — ${formatPrice(i.price_pkr * i.qty) || "price on WhatsApp"}`)
+      .map((i) => `• ${i.title} x${i.qty} — ${formatPrice((effectivePrice(i) || 0) * i.qty) || "price on WhatsApp"}`)
       .join("\n")}\nTotal: ${formatPrice(cartTotal) || "to be confirmed"}\nPlease confirm my order.`
   );
 
@@ -160,6 +172,7 @@ export default function AppShell({ products }) {
   return (
     <>
       <header className="header">
+        {S.announcement ? <div className="announce">{S.announcement}</div> : null}
         <div className="container header-inner">
           <a className="brand brand-logo" href="#top" aria-label="BNF Shopping Centre — home">
             {/* Header logo: background removed (public/logo-transparent.png) —
@@ -179,7 +192,7 @@ export default function AppShell({ products }) {
             </button>
             {/* Header WhatsApp: logo-only button (no text) — the big
                 "WhatsApp Order" text button was removed per user ask. */}
-            <a className="wa-icon-btn" href={waGeneral} aria-label="Chat on WhatsApp — order on WhatsApp">
+            <a className="wa-icon-btn" href={waGen} aria-label="Chat on WhatsApp — order on WhatsApp">
               <IconWhatsApp />
             </a>
           </div>
@@ -195,15 +208,15 @@ export default function AppShell({ products }) {
               WhatsApp. Stats moved off the hero to the Visit/TikTok tabs. */}
           <section className="hero hero-compact hero-dark">
             <div className="container">
-              <p className="hero-eyebrow">New in · Saddar Bazaar, Chowk Azam</p>
+              <p className="hero-eyebrow">{S.hero_eyebrow || "New in · Saddar Bazaar, Chowk Azam"}</p>
               <h1 className="hero-title">
-                <span>Winter</span>
-                <span>Arrivals</span>
+                <span>{S.hero_title_1 || "Winter"}</span>
+                <span>{S.hero_title_2 || "Arrivals"}</span>
               </h1>
-              <p className="hero-sub">New winter stock just arrived — the China shipment, in store now.</p>
+              <p className="hero-sub">{S.hero_sub || "New winter stock just arrived — the China shipment, in store now."}</p>
               <div className="hero-ctas">
                 <button className="btn btn-light" onClick={() => goShop("Winter")}>Shop Winter</button>
-                <a className="btn btn-whatsapp" href={waGeneral}>Order on WhatsApp</a>
+                <a className="btn btn-whatsapp" href={waGen}>Order on WhatsApp</a>
               </div>
               <a
                 className="hero-visual"
@@ -261,7 +274,7 @@ export default function AppShell({ products }) {
                   </p>
                 </div>
                 <div className="sale-actions">
-                  <a className="btn btn-whatsapp btn-sm" href={waLink(SALE_ASK)}>Ask what&apos;s on sale</a>
+                  <a className="btn btn-whatsapp btn-sm" href={waL(SALE_ASK)}>Ask what&apos;s on sale</a>
                   <a className="btn btn-outline-dark btn-sm" href={SALE_VIDEO_URL} target="_blank" rel="noreferrer">Watch the sale video</a>
                 </div>
               </article>
@@ -279,6 +292,7 @@ export default function AppShell({ products }) {
               initialFilter={shopFilter}
               onSelect={setSelected}
               onAdd={addToCart}
+              filters={shopFilters}
             />
           </div>
         </div>
@@ -292,7 +306,7 @@ export default function AppShell({ products }) {
               <h2>Categories</h2>
               <p className="section-lead">Tap a category to open it in the shop.</p>
               <div className="cat-grid">
-                {categories.map((c) => (
+                {cats.map((c) => (
                   <button key={c.name} className="cat-card" onClick={() => goShop(c.filter)}>
                     <span className="cat-tile" aria-hidden="true">{c.tile}</span>
                     <span className="cat-body">
@@ -353,7 +367,7 @@ export default function AppShell({ products }) {
                   <div className="tt-featured-body">
                     <h3>{featuredVideo.title}</h3>
                     <p>{featuredVideo.note}</p>
-                    <p className="tt-price">{formatPrice(featuredVideo.price_pkr) || "Price on WhatsApp"}</p>
+                    <p className="tt-price">{formatPrice(effectivePrice(featuredVideo)) || "Price on WhatsApp"}</p>
                     <div className="tt-actions">
                       <button type="button" className="btn btn-black btn-sm" onClick={() => setSelected(featuredVideo)}>Shop this</button>
                       <a className="btn btn-outline-dark btn-sm" href={featuredVideo.tiktok_url} target="_blank" rel="noreferrer">Watch on TikTok</a>
@@ -378,7 +392,7 @@ export default function AppShell({ products }) {
                     <div className="tt-body">
                       <h3>{v.title}</h3>
                       <p>{v.note}{v.views && !v.note.includes("views") ? ` · ${v.views}` : ""}</p>
-                      <p className="tt-price">{formatPrice(v.price_pkr) || "Price on WhatsApp"}</p>
+                      <p className="tt-price">{formatPrice(effectivePrice(v)) || "Price on WhatsApp"}</p>
                       <div className="tt-actions">
                         <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => setSelected(v)}>Shop this</button>
                         <a className="btn btn-outline-dark btn-sm" href={v.tiktok_url} target="_blank" rel="noreferrer">Watch on TikTok</a>
@@ -407,20 +421,20 @@ export default function AppShell({ products }) {
               </button>
               <div className="steps">
                 <div className="step"><span className="step-num">1</span><h3>Pick a style</h3><p>Choose a product in the Shop tab.</p></div>
-                <div className="step"><span className="step-num">2</span><h3>Message on WhatsApp</h3><p>Tap Order — your message opens in WhatsApp to {WA_DISPLAY}.</p></div>
+                <div className="step"><span className="step-num">2</span><h3>Message on WhatsApp</h3><p>Tap Order — your message opens in WhatsApp to {waDisp}.</p></div>
                 <div className="step"><span className="step-num">3</span><h3>Get price &amp; order</h3><p>The shop shares the price and confirms your order.</p></div>
               </div>
-              <a className="btn btn-whatsapp btn-block" style={{ marginTop: 20 }} href={waGeneral}>Order on WhatsApp — {WA_DISPLAY}</a>
+              <a className="btn btn-whatsapp btn-block" style={{ marginTop: 20 }} href={waGen}>Order on WhatsApp — {waDisp}</a>
               <h3 style={{ marginTop: 28 }}>Quick order</h3>
               <div className="drop-list">
                 {products.slice(0, 5).map((p) => (
                   <article key={p.slug} className="drop">
                     <div className="drop-main">
                       <h3>{p.title}</h3>
-                      <p>{formatPrice(p.price_pkr) || "Price on WhatsApp"}</p>
+                      <p>{formatPrice(effectivePrice(p)) || "Price on WhatsApp"}</p>
                     </div>
                     <div className="drop-actions">
-                      <a className="btn btn-whatsapp btn-sm" href={waLink(p.ask)}>Order</a>
+                      <a className="btn btn-whatsapp btn-sm" href={waL(p.ask)}>Order</a>
                       <button className="btn btn-outline-dark btn-sm" onClick={() => setSelected(p)}>View</button>
                     </div>
                   </article>
@@ -441,11 +455,12 @@ export default function AppShell({ products }) {
               <div className="visit-grid">
                 <div className="visit-card">
                   <h3>BNF Shopping Centre</h3>
-                  <div className="visit-row"><span className="visit-label">Address</span><span>Saddar Bazaar, Layyah Road, Chowk Azam, Layyah</span></div>
-                  <div className="visit-row"><span className="visit-label">WhatsApp</span><a href={waGeneral}>{WA_DISPLAY}</a></div>
-                  <div className="visit-row"><span className="visit-label">TikTok</span><a href={TIKTOK} target="_blank" rel="noreferrer">@bnfshoppingcentre209</a></div>
+                  <div className="visit-row"><span className="visit-label">Address</span><span>{S.address || "Saddar Bazaar, Layyah Road, Chowk Azam, Layyah"}</span></div>
+                  {S.hours ? <div className="visit-row"><span className="visit-label">Hours</span><span>{S.hours}</span></div> : null}
+                  <div className="visit-row"><span className="visit-label">WhatsApp</span><a href={waGen}>{waDisp}</a></div>
+                  <div className="visit-row"><span className="visit-label">TikTok</span><a href={TIKTOK} target="_blank" rel="noreferrer">{S.tiktok_handle || "@bnfshoppingcentre209"}</a></div>
                   <div className="visit-actions">
-                    <a className="btn btn-whatsapp" href={waGeneral}>Order on WhatsApp</a>
+                    <a className="btn btn-whatsapp" href={waGen}>Order on WhatsApp</a>
                     <a className="btn btn-outline-dark" href={TIKTOK} target="_blank" rel="noreferrer">Follow on TikTok</a>
                   </div>
                 </div>
@@ -493,7 +508,7 @@ export default function AppShell({ products }) {
                         )}
                         <div className="cart-main">
                           <h3>{i.title}</h3>
-                          <p>{formatPrice(i.price_pkr) || "Price on WhatsApp"}</p>
+                          <p>{formatPrice(effectivePrice(i)) || "Price on WhatsApp"}</p>
                         </div>
                         <div className="cart-qty" aria-label={`Quantity for ${i.title}`}>
                           <button type="button" className="qty-btn" onClick={() => setQty(i.slug, i.qty - 1)} aria-label="Decrease quantity">−</button>
@@ -501,7 +516,7 @@ export default function AppShell({ products }) {
                           <button type="button" className="qty-btn" onClick={() => setQty(i.slug, i.qty + 1)} aria-label="Increase quantity">+</button>
                         </div>
                         <div className="cart-line">
-                          <strong>{formatPrice(i.price_pkr * i.qty) || "—"}</strong>
+                          <strong>{formatPrice((effectivePrice(i) || 0) * i.qty) || "—"}</strong>
                           <button type="button" className="cart-remove" onClick={() => setQty(i.slug, 0)}>Remove</button>
                         </div>
                       </article>
@@ -514,7 +529,12 @@ export default function AppShell({ products }) {
                   {cartUnpriced && (
                     <p className="cart-note">Some items have no price yet — the shop will confirm those on WhatsApp.</p>
                   )}
-                  <a className="btn btn-whatsapp btn-block" style={{ marginTop: 16 }} href={cartWaLink}>
+                  <a
+                    className="btn btn-whatsapp btn-block"
+                    style={{ marginTop: 16 }}
+                    href={cartWaLink}
+                    onClick={() => logOrderIntent({ title: "Cart order", total: cartTotal })}
+                  >
                     Order cart on WhatsApp — {formatPrice(cartTotal) || "to be confirmed"}
                   </a>
                   <button type="button" className="btn btn-outline-dark btn-block" style={{ marginTop: 10 }} onClick={() => goShop("All")}>
@@ -541,7 +561,11 @@ export default function AppShell({ products }) {
               ) : (
                 <span className="product-tile" aria-hidden="true">{selected.tile}</span>
               )}
-              {selected.isNew && <span className="badge badge-new">New in</span>}
+              {selected.is_on_sale && selected.sale_price_pkr ? (
+                <span className="badge badge-sale">Sale</span>
+              ) : selected.isNew ? (
+                <span className="badge badge-new">New in</span>
+              ) : null}
               {selected.views && <span className="badge badge-views" style={{ top: "auto", bottom: 12 }}>{selected.views}</span>}
             </div>
             <div className="sheet-body">
@@ -549,9 +573,9 @@ export default function AppShell({ products }) {
               <h3>{selected.title}</h3>
               <p className="sheet-note">{selected.note}</p>
               <div className="sheet-price-row">
-                <Price pricePkr={selected.price_pkr} />
+                <Price product={selected} />
                 <span className="sheet-price-hint">
-                  {formatPrice(selected.price_pkr) ? "Order on WhatsApp" : "Price shared on WhatsApp"}
+                  {formatPrice(effectivePrice(selected)) ? "Order on WhatsApp" : "Price shared on WhatsApp"}
                 </span>
               </div>
               <button
@@ -559,10 +583,14 @@ export default function AppShell({ products }) {
                 className="btn btn-outline-dark btn-block"
                 onClick={() => addToCart(selected)}
               >
-                Add to Cart — {formatPrice(selected.price_pkr) || "Price on WhatsApp"}
+                Add to Cart — {formatPrice(effectivePrice(selected)) || "Price on WhatsApp"}
               </button>
-              <a className="btn btn-whatsapp btn-block" href={waLink(selected.ask)}>
-                Order on WhatsApp — {formatPrice(selected.price_pkr) ? formatPrice(selected.price_pkr) : "ask price"}
+              <a
+                className="btn btn-whatsapp btn-block"
+                href={waL(selected.ask)}
+                onClick={() => logOrderIntent({ slug: selected.slug, title: selected.title, total: effectivePrice(selected) })}
+              >
+                Order on WhatsApp — {formatPrice(effectivePrice(selected)) ? formatPrice(effectivePrice(selected)) : "ask price"}
               </a>
               {selected.tiktok_url && (
                 <a className="btn btn-outline-dark btn-block" href={selected.tiktok_url} target="_blank" rel="noreferrer">
@@ -577,7 +605,7 @@ export default function AppShell({ products }) {
                 {saved.includes(selected.slug) ? "Saved ✓ — tap to remove" : "Save this style"}
               </button>
               <p className="sheet-meta">
-                Saddar Bazaar, Layyah Road, Chowk Azam · WhatsApp 03116471209 · No account needed — order straight on WhatsApp.
+                {S.address || "Saddar Bazaar, Layyah Road, Chowk Azam"} · WhatsApp {waDisp} · No account needed — order straight on WhatsApp.
               </p>
               {related.length > 0 && (
                 <div className="related">
@@ -587,7 +615,7 @@ export default function AppShell({ products }) {
                       <button key={r.slug} className="related-item" onClick={() => setSelected(r)}>
                         <span className="related-tile" aria-hidden="true">{r.tile}</span>
                         <span className="related-name">{r.title}</span>
-                        <span className="related-price">{formatPrice(r.price_pkr) || "Price on WhatsApp"}</span>
+                        <span className="related-price">{formatPrice(effectivePrice(r)) || "Price on WhatsApp"}</span>
                       </button>
                     ))}
                   </div>

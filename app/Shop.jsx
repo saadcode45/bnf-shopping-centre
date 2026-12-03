@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import ProductCard from "./ProductCard";
 import {
   FILTERS,
+  effectivePrice,
   matchesFilter,
   waLink,
 } from "../lib/products";
@@ -47,7 +48,10 @@ function IconList() {
 // the controls and the products. Product detail opens through onSelect
 // (the sheet lives in AppShell, so a product tapped on Home opens the
 // same detail).
-export default function Shop({ products, initialFilter = "All", onSelect, onAdd }) {
+export default function Shop({ products, initialFilter = "All", onSelect, onAdd, filters }) {
+  // `filters` comes from the dashboard's categories table when it
+  // exists (edited in /studio); otherwise the bundled FILTERS are used.
+  const FILTERS_LIST = filters?.length ? filters : FILTERS;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(initialFilter);
   const [sort, setSort] = useState("featured");
@@ -55,7 +59,7 @@ export default function Shop({ products, initialFilter = "All", onSelect, onAdd 
 
   const counts = useMemo(() => {
     const c = { All: products.length };
-    for (const f of FILTERS.slice(1)) c[f] = products.filter((p) => matchesFilter(p, f)).length;
+    for (const f of FILTERS_LIST.slice(1)) c[f] = products.filter((p) => matchesFilter(p, f)).length;
     return c;
   }, [products]);
 
@@ -76,10 +80,10 @@ export default function Shop({ products, initialFilter = "All", onSelect, onAdd 
         list = [...list].sort(byViews);
         break;
       case "price-low":
-        list = [...list].sort((a, b) => (a.price_pkr ?? Infinity) - (b.price_pkr ?? Infinity));
+        list = [...list].sort((a, b) => (effectivePrice(a) ?? Infinity) - (effectivePrice(b) ?? Infinity));
         break;
       case "price-high":
-        list = [...list].sort((a, b) => (b.price_pkr ?? -1) - (a.price_pkr ?? -1));
+        list = [...list].sort((a, b) => (effectivePrice(b) ?? -1) - (effectivePrice(a) ?? -1));
         break;
       case "az":
         list = [...list].sort((a, b) => a.title.localeCompare(b.title));
@@ -142,7 +146,7 @@ export default function Shop({ products, initialFilter = "All", onSelect, onAdd 
         </div>
 
         <div className="chips" role="tablist" aria-label="Filter by category">
-          {FILTERS.map((f) => (
+          {FILTERS_LIST.map((f) => (
             <button
               key={f}
               role="tab"

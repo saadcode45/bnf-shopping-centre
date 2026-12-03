@@ -1,0 +1,413 @@
+// BNF Studio — owner-only dashboard at /studio (NOT /admin).
+// The old open /admin page is deleted. This panel shows a login screen
+// until the owner (alifaheemlv@gmail.com) signs in with Supabase Auth;
+// every write is then checked again by Row Level Security in the
+// database, so the login is enforced twice — in the UI and in the DB.
+// With zero recorded orders the dashboard honestly shows Rs 0 / 0
+// orders. Nothing here invents a sale, a price or a view.
+
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  OWNER_EMAIL,
+  getStudioClient,
+  studioConfigured,
+  studioSession,
+  studioSetupStatus,
+  studioSignIn,
+  studioSignOut,
+} from "../../lib/studio";
+import { TIKTOK, WA_DISPLAY, formatPrice } from "../../lib/products";
+import ProductsTab, { SaleTab } from "./products";
+import OrdersTab, { CategoriesTab } from "./orders";
+
+const TABS = [
+  ["dashboard", "Dashboard"],
+  ["products", "Products"],
+  ["sale", "Sale"],
+  ["categories", "Categories"],
+  ["orders", "Orders"],
+  ["settings", "Settings"],
+];
+
+const PERIODS = [
+  ["today", "Today"],
+  ["7d", "7 days"],
+  ["30d", "30 days"],
+  ["all", "All time"],
+];
+
+function periodStart(period) {
+  const now = new Date();
+  if (period === "today") return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (period === "7d") return new Date(now.getTime() - 7 * 86400000);
+  if (period === "30d") return new Date(now.getTime() - 30 * 86400000);
+  return new Date(0);
+}
+
+function Stat({ label, value, sub }) {
+  return (
+    <div className="st-stat">
+      <p className="st-stat-label">{label}</p>
+      <p className="st-stat-value">{value}</p>
+      {sub && <p className="st-stat-sub">{sub}</p>}
+    </div>
+  );
+}
+
+function SetupNotice({ status }) {
+  const missing = Object.entries(status).filter(([, v]) => v === "missing");
+  const denied = Object.entries(status).filter(([, v]) => v === "denied");
+  if (missing.length === 0 && denied.length === 0) return null;
+  const labels = {
+    products: "bnf_products table",
+    categories: "bnf_categories table",
+    orders: "bnf_orders table",
+    intents: "bnf_order_intents table",
+    settings: "bnf_settings table",
+    costs: "bnf_product_costs table",
+    photos: "bnf-product-photos storage bucket",
+  };
+  return (
+    <div className="st-notice">
+      <h3>Setup still needed</h3>
+      <p>
+        The dashboard code is live, but the database is not ready yet. Run{" "}
+        <code>supabase/bnf_dashboard.sql</code> once in the Supabase dashboard
+        (project dzqmpwjarunwjskmjzcm → SQL Editor), then create the owner
+        account (Authentication → Add user → {OWNER_EMAIL}, tick “Auto Confirm
+        User”) and the storage bucket if the SQL could not create it.
+      </p>
+      <ul>
+        {missing.map(([k]) => (
+          <li key={k}>Missing: {labels[k] || k}</li>
+        ))}
+        {denied.map(([k]) => (
+          <li key={k}>No access: {labels[k] || k} — check the RLS policies in bnf_dashboard.sql</li>
+        ))}
+      </ul>
+      <p className="st-note">Until then the public site keeps working on its bundled catalogue, and the numbers below stay at zero.</p>
+    </div>
+  );
+}
+
+function DashboardTab({ products, orders, intents, setup }) {
+  const [period, setPeriod] = useState("30d");
+  const start = periodStart(period);
+  const confirmed = useMemo(
+    () =>
+      orders.filter(
+        (o) => o.status !== "cancelled" && o.source !== "intent" && new Date(o.created_at) >= start
+      ),
+    [orders, start]
+  );
+  const paid = useMemo(() => confirmed.filter((o) => o.status === "paid" || o.status === "delivered"), [confirmed]);
+  const revenue = paid.reduce((n, o) => n + (Number(o.total_pkr) || 0), 0);
+  const knownCost = paid.filter((o) => o.cost_total_pkr !== null && o.cost_total_pkr !== undefined);
+  const profit = knownCost.reduce((n, o) => n + (Number(o.total_pkr) || 0) - (Number(o.cost_total_pkr) || 0), 0);
+  const unknownCostCount = paid.length - knownCost.length;
+  const avgOrder = paid.length ? Math.round(revenue / paid.length) : 0;
+  const taps = useMemo(() => intents.filter((i) => new Date(i.created_at) >= start), [intents, start]);
+
+  const topProducts = useMemo(() => {
+    const bySlug = {};
+    for (const o of paid) {
+      for (const it of o.items || []) {
+        const key = it.slug || it.title;
+        bySlug[key] = bySlug[key] || { title: it.title, qty: 0, revenue: 0 };
+        bySlug[key].qty += Number(it.qty) || 0;
+        bySlug[key].revenue += (Number(it.price_pkr) || 0) * (Number(it.qty) || 0);
+      }
+    }
+    return Object.values(bySlug).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
+  }, [paid]);
+
+  const bestVideos = useMemo(
+    () => [...products].filter((p) => (p.viewsNum || 0) > 0).sort((a, b) => (b.viewsNum || 0) - (a.viewsNum || 0)).slice(0, 5),
+    [products]
+  );
+
+  return (
+    <div>
+      <SetupNotice status={setup} />
+      <div className="st-periods" role="group" aria-label="Period">
+        {PERIODS.map(([id, label]) => (
+          <button key={id} type="button" className={period === id ? "st-period-active" : ""} onClick={() => setPeriod(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="st-stats">
+        <Stat label="Revenue" value={formatPrice(revenue) || "Rs 0"} sub={`${paid.length} paid / delivered order${paid.length === 1 ? "" : "s"}`} />
+        <Stat
+          label="Profit"
+          value={unknownCostCount === 0 ? formatPrice(profit) || "Rs 0" : `${formatPrice(profit) || "Rs 0"}*`}
+          sub={unknownCostCount > 0 ? `*profit unknown for ${unknownCostCount} order${unknownCostCount === 1 ? "" : "s"} (no cost price)` : "Sale price minus cost price"}
+        />
+        <Stat label="Orders" value={String(confirmed.length)} sub={`${orders.filter((o) => o.status === "new").length} new · ${orders.filter((o) => o.status === "cancelled").length} cancelled`} />
+        <Stat label="Avg order" value={formatPrice(avgOrder) || "Rs 0"} sub="Paid / delivered only" />
+        <Stat label="WhatsApp taps" value={String(taps.length)} sub="Customers who tapped Order — not confirmed sales" />
+      </div>
+
+      <div className="st-panels">
+        <section className="st-panel">
+          <h3>Top products</h3>
+          {topProducts.length === 0 ? (
+            <p className="st-empty">No confirmed orders yet — top products will appear here once orders are recorded.</p>
+          ) : (
+            <ol className="st-rank">
+              {topProducts.map((p) => (
+                <li key={p.title}>
+                  <span>{p.title}</span>
+                  <span>
+                    {p.qty} sold · {formatPrice(p.revenue)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+        <section className="st-panel">
+          <h3>Best TikTok videos</h3>
+          <p className="st-note">Verified view counts from @bnfshoppingcentre209 — never invented.</p>
+          {bestVideos.length === 0 ? (
+            <p className="st-empty">No view counts recorded yet.</p>
+          ) : (
+            <ol className="st-rank">
+              {bestVideos.map((p) => (
+                <li key={p.slug}>
+                  <span>{p.title}</span>
+                  <span>{p.views}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+const SETTING_FIELDS = [
+  ["wa_number", "WhatsApp number (with country code, e.g. 923116471209)", "text"],
+  ["wa_display", "WhatsApp number shown on the site (e.g. 03116471209)", "text"],
+  ["address", "Shop address", "text"],
+  ["hours", "Opening hours (leave blank if not set)", "text"],
+  ["hero_eyebrow", "Hero eyebrow line", "text"],
+  ["hero_title_1", "Hero title — line 1", "text"],
+  ["hero_title_2", "Hero title — line 2", "text"],
+  ["hero_sub", "Hero subtitle", "text"],
+  ["tiktok_handle", "TikTok handle", "text"],
+  ["announcement", "Announcement bar (blank = hidden)", "text"],
+];
+
+function SettingsTab({ settings, reload }) {
+  const sb = getStudioClient();
+  const [vals, setVals] = useState(settings);
+  const [status, setStatus] = useState("");
+  useEffect(() => setVals(settings), [settings]);
+  const save = async () => {
+    setStatus("Saving…");
+    const rows = Object.entries(vals).map(([key, value]) => ({ key, value: value ?? "" }));
+    const { error } = await sb.from("bnf_settings").upsert(rows, { onConflict: "key" });
+    if (error) setStatus(`Could not save: ${error.message}`);
+    else {
+      setStatus("Saved — the public site shows the new text within about a minute.");
+      reload();
+    }
+  };
+  return (
+    <div className="st-panel">
+      <h3>Site content</h3>
+      <p className="st-note">These words appear on the public site. Save once and the site updates within about a minute — no rebuild.</p>
+      {SETTING_FIELDS.map(([key, label]) => (
+        <label key={key} className="st-field">
+          <span>{label}</span>
+          <input value={vals[key] || ""} onChange={(e) => setVals((v) => ({ ...v, [key]: e.target.value }))} />
+        </label>
+      ))}
+      <div className="st-actions">
+        <button type="button" className="btn btn-black" onClick={save}>Save settings</button>
+        {status && <span className="st-status">{status}</span>}
+      </div>
+    </div>
+  );
+}
+
+export default function StudioPage() {
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [email, setEmail] = useState(OWNER_EMAIL);
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [tab, setTab] = useState("dashboard");
+  const [setup, setSetup] = useState({});
+  const [products, setProducts] = useState([]);
+  const [costs, setCosts] = useState({});
+  const [categories, setCategories] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [intents, setIntents] = useState([]);
+  const [settings, setSettings] = useState({});
+  const [loadError, setLoadError] = useState("");
+
+  const reload = useCallback(async () => {
+    const sb = getStudioClient();
+    if (!sb) return;
+    setSetup(await studioSetupStatus());
+    const [pRes, cRes, catRes, oRes, iRes, sRes] = await Promise.all([
+      sb.from("bnf_products").select("*").neq("kind", "category").order("sort_order", { ascending: true }),
+      sb.from("bnf_product_costs").select("*"),
+      sb.from("bnf_categories").select("*").order("sort_order", { ascending: true }),
+      sb.from("bnf_orders").select("*").order("created_at", { ascending: false }).limit(200),
+      sb.from("bnf_order_intents").select("*").order("created_at", { ascending: false }).limit(50),
+      sb.from("bnf_settings").select("*"),
+    ]);
+    if (pRes.error) setLoadError(pRes.error.message);
+    else {
+      setLoadError("");
+      setProducts(pRes.data || []);
+    }
+    const costMap = {};
+    for (const c of cRes.data || []) costMap[c.product_slug] = c.cost_price_pkr;
+    setCosts(costMap);
+    setCategories(catRes.data || []);
+    setOrders(oRes.data || []);
+    setIntents(iRes.data || []);
+    const sMap = {};
+    for (const s of sRes.data || []) sMap[s.key] = s.value;
+    setSettings(sMap);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    studioSession().then((u) => {
+      if (!alive) return;
+      setUser(u);
+      setAuthLoading(false);
+      if (u) reload();
+    });
+    const sb = getStudioClient();
+    const { data: sub } = sb
+      ? sb.auth.onAuthStateChange((_e, session) => {
+          const u = session?.user?.email?.toLowerCase() === OWNER_EMAIL ? session.user : null;
+          setUser(u);
+          if (u) reload();
+        })
+      : { data: null };
+    return () => {
+      alive = false;
+      sub?.subscription?.unsubscribe();
+    };
+  }, [reload]);
+
+  const signIn = async (e) => {
+    e.preventDefault();
+    setAuthError("");
+    const { error } = await studioSignIn(email, password);
+    if (error) setAuthError(error);
+    else setPassword("");
+  };
+
+  if (authLoading) {
+    return (
+      <main className="st-login-wrap">
+        <p>Loading studio…</p>
+      </main>
+    );
+  }
+
+  if (!studioConfigured) {
+    return (
+      <main className="st-login-wrap">
+        <div className="st-login">
+          <h1>BNF Studio</h1>
+          <p>Supabase is not configured on this site (missing env vars). Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel → Project Settings → Environment Variables, then redeploy.</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <main className="st-login-wrap">
+        <form className="st-login" onSubmit={signIn}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="st-login-logo" src="/logo-transparent.png" alt="BNF Shopping Centre" />
+          <h1>BNF Studio</h1>
+          <p className="st-note">Owner only. Sign in to manage products, sales, orders and the site.</p>
+          <label className="st-field">
+            <span>Email</span>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+          </label>
+          <label className="st-field">
+            <span>Password</span>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          </label>
+          {authError && <p className="st-error">{authError}</p>}
+          <button type="submit" className="btn btn-black btn-block">Sign in</button>
+          <p className="st-note">
+            No account yet? Create it in Supabase → Authentication → Add user → {OWNER_EMAIL} (tick “Auto Confirm User”). The public site is unaffected — this login only opens the studio.
+          </p>
+        </form>
+      </main>
+    );
+  }
+
+  return (
+    <main className="st-shell">
+      <header className="st-topbar">
+        <div className="st-brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-transparent.png" alt="" />
+          <div>
+            <strong>BNF Studio</strong>
+            <span>BNF Shopping Centre</span>
+          </div>
+        </div>
+        <div className="st-user">
+          <span>{user.email}</span>
+          <a className="st-link" href="/" target="_blank" rel="noreferrer">View site ↗</a>
+          <button
+            type="button"
+            className="btn btn-outline-dark btn-sm"
+            onClick={async () => {
+              await studioSignOut();
+              setUser(null);
+            }}
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+      <nav className="st-tabs" aria-label="Studio sections">
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" className={tab === id ? "st-tab-active" : ""} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div className="st-content">
+        {loadError && (
+          <div className="st-notice">
+            <h3>Could not load products</h3>
+            <p>{loadError}</p>
+            <p className="st-note">If the table does not exist yet, run supabase/bnf_dashboard.sql in the Supabase SQL Editor.</p>
+          </div>
+        )}
+        {tab === "dashboard" && <DashboardTab products={products} orders={orders} intents={intents} setup={setup} />}
+        {tab === "products" && <ProductsTab products={products} costs={costs} categories={categories} reload={reload} />}
+        {tab === "sale" && <SaleTab products={products} reload={reload} />}
+        {tab === "categories" && <CategoriesTab categories={categories} products={products} reload={reload} />}
+        {tab === "orders" && <OrdersTab orders={orders} intents={intents} products={products} costs={costs} reload={reload} />}
+        {tab === "settings" && <SettingsTab settings={settings} reload={reload} />}
+      </div>
+      <footer className="st-foot">
+        <span>
+          WhatsApp {WA_DISPLAY} · TikTok <a href={TIKTOK} target="_blank" rel="noreferrer">@bnfshoppingcentre209</a>
+        </span>
+        <span>Cost prices and profit are visible only here — never on the public site.</span>
+      </footer>
+    </main>
+  );
+}

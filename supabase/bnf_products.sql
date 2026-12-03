@@ -6,15 +6,21 @@
 -- Only verified rows are seeded here: no invented prices, products,
 -- sizes or colours.
 --
+-- SUPERSEDED by supabase/bnf_dashboard.sql (2026-12-03) — run that
+-- file instead. It creates this same table PLUS the dashboard tables
+-- (categories, orders, settings, costs), the sale columns, and
+-- owner-only RLS. This file is kept only as the catalogue seed
+-- reference; do NOT run the policy block below on its own.
+--
 -- PRICES (SAMPLES — user asked for these, 2026-12-03): the seeded
 -- price_pkr values (Rs 1,499 / 1,999 / 2,499 / 2,999) are SAMPLES ONLY.
--- The shop has NOT confirmed any of them — they must be replaced on
--- /admin (or in Table Editor) before the site is shown to the shop as
+-- The shop has NOT confirmed any of them — they must be replaced in
+-- /studio (or in Table Editor) before the site is shown to the shop as
 -- final. A price is the `price_pkr` column (whole rupees, e.g. 3500).
 -- Leave it NULL and the site shows "Price on WhatsApp". Set it — in
--- Supabase Table Editor, with SQL below, or on the site's /admin page —
--- and the site shows "Rs 3,500" within ~60 seconds, with no rebuild
--- and no redeploy. The one sale seen on TikTok (8500 crossed to 3500,
+-- Supabase Table Editor, with SQL below, or in /studio — and the site
+-- shows "Rs 3,500" within ~60 seconds, with no rebuild and no
+-- redeploy. The one sale seen on TikTok (8500 crossed to 3500,
 -- no product named) is deliberately NOT seeded as any product's price.
 -- PHOTOS: photo_url points at /products/<slug>.jpg — stills from BNF's
 -- own TikTok videos for each product (one generic winter jacket photo
@@ -48,18 +54,17 @@ create policy "Public read bnf_products"
   to anon, authenticated
   using (active = true);
 
--- Owner editing from the site's /admin page (see
--- supabase/bnf_products_price_admin.sql for the same policy as a
--- standalone migration). This is an OPEN admin: anyone who finds the
--- /admin link can change prices. Keep the link private, and replace
--- this with a proper login before the shop shares the admin link
--- publicly. Prices are low-stakes and reversible from Table Editor.
+-- Writes are owner-only (Supabase Auth, alifaheemlv@gmail.com) via
+-- /studio. The old open policy that let anyone write is gone — see
+-- supabase/bnf_dashboard.sql for the owner-only policy. Do NOT
+-- re-add an open policy here.
 drop policy if exists "Owner edit bnf_products" on public.bnf_products;
-create policy "Owner edit bnf_products"
+drop policy if exists "Owner all bnf_products" on public.bnf_products;
+create policy "Owner all bnf_products"
   on public.bnf_products for all
-  to anon, authenticated
-  using (true)
-  with check (true);
+  to authenticated
+  using ((auth.jwt() ->> 'email') = 'alifaheemlv@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'alifaheemlv@gmail.com');
 
 -- Winter new arrivals (pinned TikTok videos)
 insert into public.bnf_products (kind, slug, title, note, views, tiktok_url, ask, sort_order, category, price_pkr, photo_url) values
@@ -98,7 +103,8 @@ on conflict (slug) do nothing;
 --     The site shows it within ~60 seconds.
 --   Option B — SQL:  update public.bnf_products
 --     set price_pkr = 3500 where slug = 'camofly-sweat-shirts';
---   Option C — the site's /admin page: open /admin, type the price
---     next to the product, tap Save. Same effect, same 60 seconds.
+--   Option C — /studio: sign in as the owner, open Products, type
+--     the price next to the product, tap Save. Same effect, same 60
+--     seconds.
 --   To remove a price again: set price_pkr back to NULL and the
 --   product goes back to "Price on WhatsApp".

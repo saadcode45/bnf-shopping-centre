@@ -18,8 +18,17 @@ export function IconPlay() {
   );
 }
 
-export function Price({ pricePkr }) {
-  const formatted = formatPrice(pricePkr);
+export function Price({ product, pricePkr }) {
+  // On sale: show the sale price with the old price crossed out.
+  if (product && product.is_on_sale && product.sale_price_pkr) {
+    return (
+      <span className="price-wrap">
+        <span className="price">{formatPrice(product.sale_price_pkr)}</span>
+        {product.price_pkr ? <span className="price-old">{formatPrice(product.price_pkr)}</span> : null}
+      </span>
+    );
+  }
+  const formatted = formatPrice(pricePkr ?? (product ? product.price_pkr : null));
   if (formatted) return <span className="price">{formatted}</span>;
   return <span className="price-ask">Price on WhatsApp</span>;
 }
@@ -44,13 +53,17 @@ export default function ProductCard({ product: p, index = 0, layout = "grid", on
     setAdded(true);
     setTimeout(() => setAdded(false), 1200);
   };
-  // ONE badge only: verified TikTok views when the product has them,
-  // otherwise "New in" for new arrivals. Never both stacked.
-  const badge = p.views ? (
-    <span className="badge badge-views">{p.views}</span>
-  ) : p.isNew ? (
-    <span className="badge badge-new">New in</span>
-  ) : null;
+  // ONE badge only: SALE wins when the product is on sale, then
+  // verified TikTok views, otherwise "New in" for new arrivals.
+  // Never two badges stacked.
+  const badge =
+    p.is_on_sale && p.sale_price_pkr ? (
+      <span className="badge badge-sale">Sale</span>
+    ) : p.views ? (
+      <span className="badge badge-views">{p.views}</span>
+    ) : p.isNew ? (
+      <span className="badge badge-new">New in</span>
+    ) : null;
   return (
     <article
       className="product-card"
@@ -70,7 +83,7 @@ export default function ProductCard({ product: p, index = 0, layout = "grid", on
         <h3>{p.title}</h3>
         {layout === "list" && <p className="product-note">{p.note}</p>}
         <div className="product-foot">
-          <Price pricePkr={p.price_pkr} />
+          <Price product={p} />
           <button
             type="button"
             className="btn btn-black btn-sm product-add"
