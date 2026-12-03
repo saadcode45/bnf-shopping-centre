@@ -79,22 +79,36 @@ export default function AppShell({ products }) {
       {/* ---------- HOME ---------- */}
       {tab === "home" && (
         <div className="view" key="home">
+          {/* Premium brand hero: one big headline, one big real visual
+              (a still from the shop's own pinned winter TikTok — the
+              29.2K-view China shipment video), one primary CTA + green
+              WhatsApp. Stats moved off the hero to the Visit/TikTok tabs. */}
           <section className="hero hero-compact hero-dark">
             <div className="container">
-              <h1 className="sr-only">BNF Shopping Centre</h1>
-              <p className="hero-eyebrow">Saddar Bazaar · Layyah Road · Chowk Azam</p>
-              <p className="hero-tagline">For all those customers who like to wear brands.</p>
-              <div className="hero-stats hero-stats-inline">
-                <span><strong>1,868</strong> TikTok followers</span>
-                <span><strong>41.9K</strong> likes</span>
-                <span><strong>33</strong> videos</span>
-                <span><strong>{products.length}</strong> styles in store</span>
-              </div>
+              <p className="hero-eyebrow">New in · Saddar Bazaar, Chowk Azam</p>
+              <h1 className="hero-title">
+                <span>Winter</span>
+                <span>Arrivals</span>
+              </h1>
+              <p className="hero-sub">New winter stock just arrived — the China shipment, in store now.</p>
               <div className="hero-ctas">
-                <button className="btn btn-black btn-light" onClick={() => switchTab("shop")}>Shop now</button>
+                <button className="btn btn-light" onClick={() => goShop("Winter")}>Shop Winter</button>
                 <a className="btn btn-whatsapp" href={waGeneral}>Order on WhatsApp</a>
-                <a className="btn btn-outline-light" href={TIKTOK} target="_blank" rel="noreferrer">Watch on TikTok</a>
               </div>
+              <a
+                className="hero-visual"
+                href={(products.find((p) => p.slug === "winter-china-shipment") || {}).tiktok_url || TIKTOK}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Watch the winter stock video on TikTok — 29.2K views"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/hero-winter.jpg" alt="Winter new stock at BNF Shopping Centre — new trousers held up in store" />
+                <span className="hero-visual-play" aria-hidden="true">
+                  <IconPlay />
+                </span>
+                <span className="hero-visual-chip">Watch on TikTok · 29.2K views</span>
+              </a>
             </div>
           </section>
 

@@ -22,7 +22,7 @@
   --hot: #ff6a00;
   --radius: 20px;
   --radius-sm: 14px;
-  --tap: 52px;
+  --tap: 46px; /* thumb-friendly without oversized buttons on a 360px phone */
 }
 
 * { box-sizing: border-box; }
@@ -119,9 +119,9 @@ img { max-width: 100%; display: block; }
   justify-content: center;
   gap: 8px;
   min-height: var(--tap);
-  padding: 12px 22px;
+  padding: 11px 18px;
   border-radius: 999px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
   border: 1.5px solid transparent;
@@ -166,7 +166,7 @@ img { max-width: 100%; display: block; }
   border-color: var(--line);
   box-shadow: var(--glass-shadow);
 }
-.btn-sm { min-height: 44px; padding: 8px 16px; font-size: 15px; }
+.btn-sm { min-height: 44px; padding: 8px 14px; font-size: 14px; }
 .btn-block { width: 100%; }
 
 /* ---------- Hero ---------- */
@@ -211,7 +211,12 @@ img { max-width: 100%; display: block; }
   gap: 12px;
   margin-top: 30px;
 }
-.hero-ctas .btn { flex: 1 1 160px; }
+/* Hero CTAs stay side-by-side on a 360px phone: compact, no wrap, no overflow. */
+.hero-ctas { gap: 10px; }
+.hero-ctas .btn { flex: 1 1 0; min-width: 0; padding: 11px 8px; font-size: 14px; white-space: nowrap; }
+@media (min-width: 700px) {
+  .hero-ctas .btn { flex: 0 1 auto; padding: 11px 26px; font-size: 15px; }
+}
 .hero-stats {
   display: flex;
   flex-wrap: wrap;
@@ -414,7 +419,7 @@ img { max-width: 100%; display: block; }
   gap: 12px;
   margin-top: 20px;
 }
-.visit-actions .btn { flex: 1 1 150px; }
+.visit-actions .btn { flex: 1 1 0; min-width: 0; padding: 11px 10px; font-size: 14px; white-space: nowrap; }
 
 /* ---------- Footer ---------- */
 .footer {
@@ -577,8 +582,68 @@ img { max-width: 100%; display: block; }
 }
 .hero-dark .hero-eyebrow { color: rgba(255, 255, 255, 0.6); }
 .hero-dark .hero-tagline { color: #fff; }
+.hero-dark .hero-sub { color: rgba(255, 255, 255, 0.75); }
 .hero-dark .hero-stats-inline { color: rgba(255, 255, 255, 0.65); border-top-color: rgba(255, 255, 255, 0.16); }
 .hero-dark .hero-stats-inline strong { color: #fff; }
+
+/* ---------- Premium hero visual ---------- */
+/* Big headline + one big real visual from the shop's own TikTok. */
+.hero-compact .hero-title {
+  font-size: clamp(52px, 15vw, 96px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+}
+.hero-visual {
+  display: block;
+  position: relative;
+  margin-top: 28px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-decoration: none;
+  background: #111;
+}
+.hero-visual img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.hero-visual-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+.hero-visual-play svg { width: 26px; height: 26px; margin-left: 3px; }
+.hero-visual-chip {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (min-width: 700px) {
+  .hero-visual img { aspect-ratio: 16 / 9; object-position: center 22%; max-height: 520px; }
+  .hero-visual-play { width: 76px; height: 76px; }
+}
 
 /* ---------- Hot Selling / On Sale ---------- */
 .hot-flame { color: var(--hot); }
