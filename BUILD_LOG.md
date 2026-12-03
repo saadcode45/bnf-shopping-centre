@@ -51,6 +51,12 @@
   scrolling — re-measured with instant scroll, the last card clears
   the footer with room to spare (bottom 575px vs footer top 722px).
   Not a site defect.
+- ✅ LIVE ?v=15 (commit f8dab60, 2026-12-03): bnfshoppingcentre.vercel.app
+  returns 200 with new CSS hash c543c7e0500e4791.css containing
+  .layout-toggle and .product-add; served page JS chunk contains
+  "Save this style" and "layout-toggle" and zero occurrences of the
+  old header strings ("9 of 9 styles", "shop-tiktok", "9 styles").
+  Old domain bnf-shopping-centre.vercel.app still returns 200.
 
 ## Status (2026-12-03, shoppable TikTok feed)
 - ✅ TikTok tab rebuilt as a shoppable video feed (user approved the
