@@ -82,10 +82,6 @@ export default function AppShell({ products }) {
           <section className="hero hero-compact hero-dark">
             <div className="container">
               <h1 className="sr-only">BNF Shopping Centre</h1>
-              {/* The shop's own logo (dark image) on a black hero — not
-                  stretched, recoloured or recreated. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="hero-logo" src="/logo.png" alt="BNF Shopping Centre" width="211" height="228" />
               <p className="hero-eyebrow">Saddar Bazaar · Layyah Road · Chowk Azam</p>
               <p className="hero-tagline">For all those customers who like to wear brands.</p>
               <div className="hero-stats hero-stats-inline">
