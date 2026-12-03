@@ -1473,6 +1473,13 @@ button.st-link { background: none; border: 0; padding: 0; cursor: pointer; font:
 .st-item-row select { flex: 1; min-width: 180px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px; font-size: 14px; background: #fff; color: var(--ink); }
 .st-item-row input[type="number"] { width: 76px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px; font-size: 14px; color: var(--ink); }
 .st-sale-actions { flex-direction: row; align-items: center; flex-wrap: wrap; }
+/* Sale rows stack: title + price on their own full-width lines, controls below.
+   The old side-by-side flex row squeezed the Sale Rs input, On sale toggle and
+   Save pill against the title on phones, so the label collided with the title. */
+.st-row-sale { flex-direction: column; align-items: stretch; }
+.st-row-sale .st-row-main { width: 100%; }
+.st-row-sale .st-sale-actions { width: 100%; border-top: 1px solid var(--line); padding-top: 12px; gap: 10px; }
+.st-row-sale .st-sale-actions .btn { flex-shrink: 0; margin-left: auto; }
 
 @media (min-width: 640px) {
   .st-stats { grid-template-columns: repeat(3, 1fr); }

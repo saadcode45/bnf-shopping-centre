@@ -323,7 +323,7 @@ export function SaleTab({ products, reload }) {
         {products.map((p) => {
           const e = edits[p.slug] || { sale_price: "", is_on_sale: false };
           return (
-            <article key={p.id} className="st-row">
+            <article key={p.id} className="st-row st-row-sale">
               <div className="st-row-main">
                 <h3>{p.title}</h3>
                 <p>
