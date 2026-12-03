@@ -1,15 +1,25 @@
 # BNF Shopping Centre — build log
 
-## Status (2026-12-03, header WhatsApp logo button)
+## Status (2026-12-03, header WhatsApp logo button + mobile fit)
 - ✅ Header: big "WhatsApp Order" text button removed, replaced with a
   compact green WhatsApp logo button (see "Header WhatsApp logo" below).
-- ✅ Local phone check PASSED (headless Chromium, production build,
-  360px + 390px): header has no "WhatsApp Order" text; logo button is
-  44×44px, green #25D366 (rgb(37, 211, 102)), white WhatsApp glyph
-  24px, no text, links to wa.me/923116471209; cart icon 44×44 still
-  fits beside it (no overflow, scrollWidth == innerWidth); header
-  logo still present. Screenshot: /tmp/pwcheck/bnf-header-360.png.
-- ⏳ LIVE VERIFICATION pending — see below.
+  LIVE VERIFIED 2026-12-03 08:32 UTC: ?v=10 returns 200, served HTML
+  contains `wa-icon-btn`, no `header-cta`, no "WhatsApp Order" text.
+- ✅ Mobile fit: filter chips moved inside the sticky toolbar (see
+  "Mobile fit" below) — they can no longer slide under the toolbar
+  and get clipped halfway while scrolling.
+- ✅ Full mobile-fit audit PASSED (headless Chromium, production build,
+  360px + 390px, all 6 tabs + cart, scrolled + unscrolled): no page
+  horizontal scroll (scrollWidth == innerWidth), no overflowing
+  buttons, all 6 tab labels untruncated, header fits (logo + cart
+  44px + WhatsApp logo 44px), chips fully visible inside the toolbar
+  at scroll 0/140/400 and scrollable end-to-end (first chip visible
+  at start, "Jackets 0" fully visible at end). Screenshots:
+  /tmp/pwcheck/bnf-fit-360-shop-s140.png (chips fixed, mid-scroll).
+  Note: the audit's first run flagged chips extending past the right
+  viewport edge — that is the intended horizontal scroll of the chips
+  row, not a defect (page scrollWidth stays 360/390).
+- ⏳ LIVE VERIFICATION pending for the chips fix — see below.
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
 - ✅ Hero REBUILT as a premium brand hero (see "Hero rebuild" below).
 - ✅ Buttons resized for a 360px phone (see "Button sizing" below).
@@ -34,6 +44,28 @@
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
   The site works fully without it (bundled verified catalogue), and the
   /admin price page shows a clear error until the table exists.
+
+## Mobile fit (2026-12-03) — chips clipped on the user's phone
+User sent a real phone screenshot: the filter chips row ("All 9",
+"Winter 2", "Sweat Shirts 1", "Tr...") was cut off halfway vertically
+and ran off the right edge. Root cause, reproduced locally at 360px:
+the chips row lived OUTSIDE the sticky `.toolbar`, so while scrolling
+it slid underneath the toolbar's glass (and then the header) — at
+scrollY 140 the chips were 26px under the toolbar's bottom edge, at
+scrollY 300 they were under the header itself. The screenshot matched
+the local repro exactly.
+Fix (`app/Shop.jsx`, `app/globals.css`):
+- Chips moved INSIDE the sticky toolbar, after the sort/density row,
+  so they stick with search/sort and stay fully visible at any scroll
+  position. Inside the toolbar they bleed to its edges
+  (`.toolbar .chips { margin: 12px -20px 0; padding: 0 20px 2px; }`).
+- Sort row hardened for 360px: `.sort` gets `min-width: 0`, the select
+  gets ellipsis, `.density` gets `flex-shrink: 0` — the sort can no
+  longer push the grid/list toggle off-screen.
+- Nothing else in the Shop layout changed: search bar, sort, density
+  toggle, 2-column product grid, card buttons all already fit 360px
+  and were left alone. Header (logo + cart + WhatsApp logo button)
+  and the 6-tab bar already fit and were verified again in the audit.
 
 ## Header WhatsApp logo (2026-12-03)
 User: "On the header instead of big Whatsapp order button just add
