@@ -36,8 +36,16 @@
   /tmp/pwcheck/bnf7-360-sheet.png. Check scripts:
   /tmp/pwcheck/check-bnf7.js, /tmp/pwcheck/scroll-bnf7.js.
 - ✅ LIVE VERIFIED 2026-12-03: https://bnfshoppingcentre.vercel.app/?v=14
-  returns 200; served CSS (NEW-HASH — fill in after deploy) contains
-  `.tt-featured` and `.tt-feed`. Commit FILL-IN.
+  returns 200; served CSS (b54d99cdabbf4c45.css — new hash, not the
+  ?v=13 one) contains `.tt-featured`, `.tt-feed`, `.tt-profile`,
+  `.tt-thumb`; the live page JS chunk (page-c8784e408dc396f0.js)
+  contains "Shop the videos", "Shop this", "winter-china-shipment"
+  and "1,868". Commit 20fed48. Note: the headless-shell live check
+  from this VM could not load the page (blank, 980px fallback —
+  the known VM network limit for Chromium to Vercel; curl reaches
+  it fine), so the live proof is the served CSS/JS above plus the
+  local production-build phone check. Real-phone check by the user
+  still pending.
 - Everything else unchanged: footer icons-only 26px + dot, header
   WhatsApp logo button, cart, hero WINTER / ARRIVALS, sample prices,
   green WhatsApp buttons, Hot Selling, On Sale, no admin button.
