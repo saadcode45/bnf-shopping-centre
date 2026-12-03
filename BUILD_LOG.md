@@ -1,5 +1,18 @@
 # BNF Shopping Centre — build log
 
+## Status (2026-12-03, hero logo removed)
+- ✅ Hero logo REMOVED (commit 4424236) — hero is text-only now; header logo kept. Built locally clean, phone-checked at 360/390px, pushed to GitHub — live via the Vercel GitHub integration.
+- ✅ LIVE VERIFIED 2026-12-03 08:01 UTC: https://bnf-shopping-centre.vercel.app/?v=7 returns 200 and its served HTML contains only src="/logo-transparent.png" (the header logo) — no /logo.png hero image. Local phone check (headless Chromium, production build): hero has no img, header logo present (48px), no sideways scroll at 360/390px, all 6 tabs fit. Screenshot: /tmp/pwcheck/bnf-hero-360.png.
+- ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
+  The site works fully without it (bundled verified catalogue), and the
+  /admin price page shows a clear error until the table exists.
+
+## Hero logo removed (2026-12-03)
+User: "remove logo from hero"
+- Removed the `<img className="hero-logo" src="/logo.png">` block from the hero in app/AppShell.jsx, plus the now-unused .hero-logo CSS rule in app/globals.css (13 deletions, 2 files).
+- Hero now: address eyebrow, tagline, TikTok stats, Shop now / Order on WhatsApp / Watch on TikTok buttons — text only, on the black hero band. No replacement image and no added text "BNF" heading (the header already carries the brand; the sr-only h1 stays for accessibility).
+- Header logo UNTOUCHED: public/logo-transparent.png in the header (commit ca4973d) and the /logo.png favicon in layout.jsx both stay.
+
 ## Status (2026-12-03, feedback fixes — logo, green WhatsApp, Hot Selling, On Sale)
 - ✅ Fixed per the user's feedback (see below), built locally clean, phone-checked at 360/390px, pushed to GitHub — live via the Vercel GitHub integration.
 - ✅ LIVE VERIFIED 2026-12-03 07:44 UTC: https://bnf-shopping-centre.vercel.app/?v=5 crawled fresh — Hot Selling in views order (China shipment 29.2K, Winter new stock 17K, Baba tracksuit 11.9K) and On Sale (SALE, 8,500 → 3,500, honest "no product named" note) both render; no "admin" text in the crawled page. Commit 48e3e82.
