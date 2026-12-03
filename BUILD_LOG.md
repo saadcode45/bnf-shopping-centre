@@ -1,13 +1,38 @@
 # BNF Shopping Centre — build log
 
-## Status (2026-12-03, redesign)
-- ✅ Redesigned as a store app (see below) and built locally: Next.js 14.2.18, production build clean, no errors.
+## Status (2026-12-03, web-app redesign)
+- ✅ Rebuilt as a web app (see below) and built locally: Next.js 14.2.18, production build clean, no errors.
 - ✅ Pushed to GitHub: https://github.com/saadcode45/bnf-shopping-centre — branch `main`
   (commit for this redesign is recorded in the push output; see git log).
-- ✅ Live: https://bnf-shopping-centre.vercel.app (project already imported; a push to `main` auto-deploys — verify the deploy tied to the new commit is Ready before calling it live).
+- ⏳ Live deploy: a push to `main` auto-deploys through the GitHub integration — verify the deploy tied to the new commit is Ready before calling it live (the Vercel connector is blocked by the team-scope 403, so the deploy could not be checked from here).
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
   The site works fully without it (bundled verified catalogue), and the
   /admin price page shows a clear error until the table exists.
+
+## Web-app redesign (2026-12-03) — from website to mobile web app
+The user said the site must feel like a web app, not a website. The
+tab bar is now the navigation: one screen per tab, no long article
+scroll.
+- Six tabs, minimal stroke icon + short label each: Home, Shop,
+  Categories, TikTok, Order, Visit. Tapping a tab switches the view
+  instantly (0.3s fade/slide transition); the active tab is a black
+  pill. Each view is one screen: Home (compact hero + New in winter +
+  Trending on TikTok), Shop (search / filters / sort / product grid),
+  Categories (10 tiles — tapping one opens it filtered in Shop),
+  TikTok (7 drops with Watch + Ask price), Order (3 steps + big
+  WhatsApp CTA + quick-order list), Visit (address, WhatsApp, TikTok,
+  footer info).
+- The glass tab bar is fixed and always visible on every width: on
+  mobile it is thumb-friendly at the bottom; on desktop the same bar
+  sits centred as a floating pill (600px max), so the navigation never
+  changes between devices.
+- Product detail sheet is shared by Home, Shop and Order — tap any
+  product anywhere and the same sheet opens, with related products.
+- Kept from before: black & white minimal only, glass tabs, minimal
+  icons, smooth animations, `prefers-reduced-motion` respected,
+  price-addable Supabase setup (/admin + `price_pkr`, blank = Price on
+  WhatsApp), no invented prices or products, no stock photos as
+  product photos.
 
 ## Redesign (2026-12-03) — from one-page article to store app
 The user said the first version felt like a one-page article website.
@@ -123,23 +148,30 @@ to any product.
 
 ## Phone check — PASSED (local production build, headless Chromium)
 - 360px and 390px viewports: `scrollWidth == innerWidth` — no sideways
-  scroll, with and without the product sheet open. Glass tab bar
-  visible, all 5 tabs (Home / Shop / TikTok / WhatsApp / Visit) fit,
-  none truncated (~65px each at 360px, ~71px at 390px).
-- Store behaviour verified live in the browser: 9 product cards render;
-  search "denim" → 2 cards; "Jeans" chip → 3 cards; tapping a card
-  opens the detail sheet ("Winter new stock", Order on WhatsApp button).
-- Two flaws found in screenshots and fixed before this push: the views
-  badge collided with the TikTok chip, and the Order pill overflowed
-  its card. Both fixed (badge moved under NEW IN; price + full-width
-  Order button stacked in the card foot) and re-checked.
-- Screenshots (local only, not in repo): /tmp/pwcheck/bnf2-360.png,
-  /tmp/pwcheck/bnf2-360-sheet.png, /tmp/pwcheck/bnf2-360-full.png.
-  Check script: /tmp/pwcheck/check-bnf2.js.
-- Known capture artifact (same as before): a static full-page capture
-  shows below-fold Reveal sections blank because it never scrolls —
-  in a real scroll they reveal normally. Live-URL phone check still
-  needed after the Vercel deploy, with a cache-busting query.
+  scroll in every view, with and without the product sheet open.
+- 6 tabs fit at 360px: 54px each, none truncated ("Categories" fits);
+  59px each at 390px. Active tab is the black pill.
+- Tab switching verified live in the browser: Shop → 9 cards;
+  Categories → 10 tiles; TikTok → 7 drops; Order → 5 quick-order rows;
+  Visit → visit card; Home → 6 cards. Category tap (Baggy Denim)
+  opens Shop filtered to Jeans (3 cards). Product sheet opens from
+  Home ("Winter new stock", Order on WhatsApp button).
+- Desktop (1280px): the same tab bar is visible, centred, 600px wide,
+  no sideways scroll. One navigation on both.
+- Screenshots (local only, not in repo): /tmp/pwcheck/bnf3-360-home.png,
+  /tmp/pwcheck/bnf3-360-shop.png, /tmp/pwcheck/bnf3-desktop.png.
+  Check script: /tmp/pwcheck/check-bnf3.js.
+- Check-script note: an early run of check-bnf3 reported no switching
+  because the script itself forgot to pass the tab label into
+  page.evaluate — the app was fine, confirmed by a separate debug run
+  and by the fixed script. Live-URL phone check still needed after the
+  Vercel deploy, with a cache-busting query.
+
+## Earlier build (2026-12-03, store-app redesign)
+- Redesigned as a store app (see below) and built locally: Next.js 14.2.18, production build clean, no errors.
+- Pushed to GitHub: https://github.com/saadcode45/bnf-shopping-centre — branch `main`, commit 68aa7b9.
+- Live: https://bnf-shopping-centre.vercel.app (project already imported; a push to `main` auto-deploys).
+- Phone check passed 360/390px, no sideways scroll; search/filter/detail verified.
 
 ## Earlier build (2026-12-03, first version)
 - Built locally: Next.js 14.2.18, production build clean.

@@ -1,14 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { TIKTOK, waGeneral } from "../lib/products";
-
-// Minimal stroke icons only — no emoji, no clutter.
+// The app's main navigation: a fixed glass tab bar, visible on mobile
+// and desktop. Tapping a tab switches the view instantly (no scrolling
+// through a long page). Active tab is a black pill.
 function IconHome() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3 10.5 12 3l9 7.5" />
       <path d="M5 9.5V21h14V9.5" />
+    </svg>
+  );
+}
+function IconBag() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z" />
+      <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" />
     </svg>
   );
 }
@@ -46,28 +53,28 @@ function IconPin() {
 }
 
 const TABS = [
-  { id: "home", label: "Home", href: "#top", Icon: IconHome },
-  { id: "shop", label: "Shop", href: "#shop", Icon: IconGrid },
-  { id: "tiktok", label: "TikTok", href: TIKTOK, Icon: IconPlay, external: true },
-  { id: "whatsapp", label: "WhatsApp", href: waGeneral, Icon: IconChat, external: true },
-  { id: "visit", label: "Visit", href: "#visit", Icon: IconPin },
+  { id: "home", label: "Home", Icon: IconHome },
+  { id: "shop", label: "Shop", Icon: IconBag },
+  { id: "categories", label: "Categories", Icon: IconGrid },
+  { id: "tiktok", label: "TikTok", Icon: IconPlay },
+  { id: "order", label: "Order", Icon: IconChat },
+  { id: "visit", label: "Visit", Icon: IconPin },
 ];
 
-export default function TabBar() {
-  const [active, setActive] = useState("home");
+export default function TabBar({ active, onSelect }) {
   return (
     <nav className="tabbar" aria-label="Store navigation">
-      {TABS.map(({ id, label, href, Icon, external }) => (
-        <a
+      {TABS.map(({ id, label, Icon }) => (
+        <button
           key={id}
+          type="button"
           className={`tab${active === id ? " tab-active" : ""}`}
-          href={href}
-          onClick={() => setActive(id)}
-          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+          onClick={() => onSelect(id)}
+          aria-current={active === id ? "page" : undefined}
         >
           <Icon />
           <span>{label}</span>
-        </a>
+        </button>
       ))}
     </nav>
   );

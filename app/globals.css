@@ -34,12 +34,8 @@ body {
   background: var(--bg);
   line-height: 1.55;
   overflow-x: hidden;
-  padding-bottom: 92px; /* room for the glass tab bar */
+  padding-bottom: 104px; /* room for the fixed glass tab bar (all widths) */
   -webkit-font-smoothing: antialiased;
-}
-
-@media (min-width: 641px) {
-  body { padding-bottom: 0; }
 }
 
 a { color: inherit; }
@@ -402,11 +398,15 @@ img { max-width: 100%; display: block; }
   color: rgba(255, 255, 255, 0.55);
 }
 
-/* ---------- Glass bottom tab bar (mobile) ---------- */
+/* ---------- Glass bottom tab bar — the app's main navigation ----------
+   Fixed and glassy on every width: on mobile it is thumb-friendly at
+   the bottom; on desktop the same bar sits centred as a floating pill,
+   so the navigation never changes between devices. */
 .tabbar {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(600px, calc(100% - 24px));
   bottom: 12px;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
@@ -419,9 +419,6 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
   padding: 6px 4px;
 }
-@media (min-width: 641px) {
-  .tabbar { display: none; }
-}
 .tab {
   flex: 1 1 0;
   min-width: 0;
@@ -431,11 +428,15 @@ img { max-width: 100%; display: block; }
   justify-content: center;
   gap: 3px;
   min-height: 52px;
+  border: none;
   border-radius: 18px;
-  text-decoration: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
   color: var(--ink-soft);
   transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
   -webkit-tap-highlight-color: transparent;
+  padding: 0 1px;
 }
 .tab:active { transform: scale(0.96); }
 .tab svg {
@@ -446,16 +447,62 @@ img { max-width: 100%; display: block; }
 .tab span {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
 }
+@media (max-width: 400px) {
+  .tab span { font-size: 9px; }
+  .tab svg { width: 20px; height: 20px; }
+}
 .tab-active {
   background: var(--ink);
   color: #fff;
+}
+
+/* ---------- App views: one screen per tab, instant switch ---------- */
+.view { animation: view-in 0.3s ease both; }
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.section-tight { padding: 28px 0 56px; }
+.view-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.view-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.view-more {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.app-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.app-footer p { margin: 6px 0; }
+.app-footer a { color: var(--ink); font-weight: 700; }
+.cat-card {
+  font-family: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
 }
 
 /* ---------- Scroll reveal animation ---------- */
