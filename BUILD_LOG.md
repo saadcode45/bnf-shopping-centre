@@ -4,7 +4,7 @@
 - ✅ Rebuilt as a web app (see below) and built locally: Next.js 14.2.18, production build clean, no errors.
 - ✅ Pushed to GitHub: https://github.com/saadcode45/bnf-shopping-centre — branch `main`
   (commit for this redesign is recorded in the push output; see git log).
-- ⏳ Live deploy: a push to `main` auto-deploys through the GitHub integration — verify the deploy tied to the new commit is Ready before calling it live (the Vercel connector is blocked by the team-scope 403, so the deploy could not be checked from here).
+- ✅ Live: https://bnf-shopping-centre.vercel.app — commit 5ceada0 auto-deployed via the GitHub integration and verified 2026-12-03 07:34 UTC with a fresh crawl of ?v=4: Home view renders ("9 styles in store", New in — winter, trending products with Price on WhatsApp / Order). The Vercel connector is still blocked by the team-scope 403, so the deployment's Ready state was confirmed from the served page, not from the Vercel dashboard — a live phone-width visual check of the tab bar is still pending (desktop browser only).
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
   The site works fully without it (bundled verified catalogue), and the
   /admin price page shows a clear error until the table exists.
