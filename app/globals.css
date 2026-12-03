@@ -383,6 +383,153 @@ img { max-width: 100%; display: block; }
   .drop-actions .btn { flex: 0 0 auto; }
 }
 
+/* ---------- Shoppable TikTok feed ----------
+   Thumbnails only (the shop's own TikTok stills) — no autoplay, no
+   TikTok embed, so the tab stays fast on mobile data. Action buttons
+   are sized to fit side by side at 360px without wrapping. */
+.tt-profile {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  background: var(--bg-card);
+  margin-bottom: 16px;
+}
+.tt-logo { width: 56px; height: auto; flex-shrink: 0; }
+.tt-profile-main { flex: 1; min-width: 0; }
+.tt-profile-main h3 { margin: 0 0 2px; font-size: 16px; font-weight: 700; }
+.tt-profile-main p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.tt-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.tt-stats strong { color: var(--ink); font-size: 14px; }
+.tt-follow { flex-shrink: 0; }
+@media (max-width: 420px) {
+  .tt-profile { flex-wrap: wrap; }
+  .tt-follow { width: 100%; }
+}
+.tt-featured {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.tt-featured-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--ink);
+  overflow: hidden;
+}
+.tt-featured-media img { width: 100%; height: 100%; object-fit: cover; }
+.tt-pinned {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+.tt-views-chip {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.tt-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  padding-left: 4px;
+}
+.tt-featured-body { padding: 18px; }
+.tt-featured-body h3 { margin: 0 0 4px; font-size: 19px; font-weight: 700; }
+.tt-featured-body p { margin: 0 0 6px; font-size: 15px; color: var(--muted); }
+.tt-price { font-size: 16px; font-weight: 800; color: var(--ink); }
+.tt-featured-body .tt-price { margin: 8px 0 14px; }
+.tt-actions { display: flex; gap: 8px; }
+.tt-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  justify-content: center;
+  padding-left: 6px;
+  padding-right: 6px;
+  font-size: 13px;
+}
+.tt-feed-title { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+.tt-feed { display: grid; gap: 12px; }
+.tt-card {
+  display: flex;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  padding: 12px;
+}
+.tt-thumb {
+  position: relative;
+  flex: 0 0 80px;
+  width: 80px;
+  height: 104px;
+  border: none;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ink);
+  cursor: pointer;
+}
+.tt-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.tt-thumb-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  padding-left: 2px;
+}
+.tt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tt-body h3 { margin: 0 0 2px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.tt-body p { margin: 0; font-size: 13px; color: var(--muted); }
+.tt-body .tt-price { margin: 6px 0 10px; font-size: 15px; }
+.tt-body .tt-actions { margin-top: auto; }
+/* Feed-card buttons: "Shop this" takes only the room it needs, so the
+   longer "Watch on TikTok" label gets the rest and never spills out of
+   its pill at 360px (equal halves were 5px too narrow for the label). */
+.tt-body .tt-actions .btn { font-size: 12px; }
+.tt-body .tt-actions .btn:first-child { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
+
 /* ---------- Visit ---------- */
 .visit-grid {
   display: grid;

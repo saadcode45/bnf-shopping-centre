@@ -129,7 +129,21 @@ export default function AppShell({ products }) {
   };
 
   const winter = useMemo(() => products.filter((p) => p.category === "Winter"), [products]);
-  const drops = useMemo(() => products.filter((p) => p.category !== "Winter"), [products]);
+  // Shoppable TikTok feed: the pinned winter video (29.2K views, China
+  // shipment) is featured on top; the rest of the videos follow,
+  // most-viewed first, then shop order. Views are only shown where
+  // TikTok-verified — never invented.
+  const featuredVideo = useMemo(
+    () => products.find((p) => p.slug === "winter-china-shipment") || null,
+    [products]
+  );
+  const tiktokFeed = useMemo(
+    () =>
+      [...products]
+        .filter((p) => p.slug !== "winter-china-shipment")
+        .sort((a, b) => (b.viewsNum || 0) - (a.viewsNum || 0) || (a.sort_order || 0) - (b.sort_order || 0)),
+    [products]
+  );
   // Hot Selling = only TikTok-verified popularity (view counts from the
   // shop's own TikTok, checked 2026-12-02). No invented "best seller" claims.
   const hot = useMemo(
@@ -296,25 +310,81 @@ export default function AppShell({ products }) {
         </div>
       )}
 
-      {/* ---------- TIKTOK ---------- */}
+      {/* ---------- TIKTOK — shoppable video feed ---------- */}
       {tab === "tiktok" && (
         <div className="view" key="tiktok">
           <section className="section section-tight">
             <div className="container">
               <h2>On TikTok</h2>
-              <p className="section-lead">
-                <strong>1,868 followers · 41.9K likes · 33 videos</strong> — short in-store videos of the newest stock, almost every day.
-              </p>
-              <div className="drop-list">
-                {drops.map((d) => (
-                  <article key={d.slug} className="drop">
-                    <div className="drop-main">
-                      <h3>{d.title}</h3>
-                      <p>{d.note}{d.views ? ` · ${d.views}` : ""}</p>
+              <p className="section-lead">Short in-store videos of the newest stock, almost every day — tap a video to shop it.</p>
+
+              {/* Profile card: real stats, checked 2026-12-02. */}
+              <div className="tt-profile">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="tt-logo" src="/logo-transparent.png" alt="BNF Shopping Centre logo" />
+                <div className="tt-profile-main">
+                  <h3>@bnfshoppingcentre209</h3>
+                  <p>BNF Shopping Centre — Mens wear</p>
+                  <div className="tt-stats">
+                    <span><strong>1,868</strong> followers</span>
+                    <span><strong>41.9K</strong> likes</span>
+                    <span><strong>33</strong> videos</span>
+                  </div>
+                </div>
+                <a className="btn btn-black btn-sm tt-follow" href={TIKTOK} target="_blank" rel="noreferrer">Follow</a>
+              </div>
+
+              {/* Featured: the pinned winter video, most-watched on the account. */}
+              {featuredVideo && (
+                <article className="tt-featured">
+                  <a
+                    className="tt-featured-media"
+                    href={featuredVideo.tiktok_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Watch ${featuredVideo.title} on TikTok — ${featuredVideo.views || "video"}`}
+                  >
+                    {featuredVideo.photo_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={featuredVideo.photo_url} alt={featuredVideo.title} loading="lazy" />
+                    ) : null}
+                    <span className="tt-pinned">Pinned video</span>
+                    {featuredVideo.views && <span className="tt-views-chip">▶ {featuredVideo.views}</span>}
+                    <span className="tt-play" aria-hidden="true">▶</span>
+                  </a>
+                  <div className="tt-featured-body">
+                    <h3>{featuredVideo.title}</h3>
+                    <p>{featuredVideo.note}</p>
+                    <p className="tt-price">{formatPrice(featuredVideo.price_pkr) || "Price on WhatsApp"}</p>
+                    <div className="tt-actions">
+                      <button type="button" className="btn btn-black btn-sm" onClick={() => setSelected(featuredVideo)}>Shop this</button>
+                      <a className="btn btn-outline-dark btn-sm" href={featuredVideo.tiktok_url} target="_blank" rel="noreferrer">Watch on TikTok</a>
                     </div>
-                    <div className="drop-actions">
-                      <a className="btn btn-whatsapp btn-sm" href={waLink(d.ask)}>Ask price</a>
-                      <a className="btn btn-outline-dark btn-sm" href={d.tiktok_url} target="_blank" rel="noreferrer">Watch on TikTok</a>
+                  </div>
+                </article>
+              )}
+
+              <h3 className="tt-feed-title">Shop the videos</h3>
+              <div className="tt-feed">
+                {tiktokFeed.map((v) => (
+                  <article key={v.slug} className="tt-card">
+                    <button type="button" className="tt-thumb" onClick={() => setSelected(v)} aria-label={`Open ${v.title}`}>
+                      {v.photo_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={v.photo_url} alt="" loading="lazy" />
+                      ) : (
+                        <span className="product-tile" aria-hidden="true">{v.tile}</span>
+                      )}
+                      <span className="tt-thumb-play" aria-hidden="true">▶</span>
+                    </button>
+                    <div className="tt-body">
+                      <h3>{v.title}</h3>
+                      <p>{v.note}{v.views && !v.note.includes("views") ? ` · ${v.views}` : ""}</p>
+                      <p className="tt-price">{formatPrice(v.price_pkr) || "Price on WhatsApp"}</p>
+                      <div className="tt-actions">
+                        <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => setSelected(v)}>Shop this</button>
+                        <a className="btn btn-outline-dark btn-sm" href={v.tiktok_url} target="_blank" rel="noreferrer">Watch on TikTok</a>
+                      </div>
                     </div>
                   </article>
                 ))}

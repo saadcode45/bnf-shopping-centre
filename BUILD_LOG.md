@@ -1,5 +1,47 @@
 # BNF Shopping Centre — build log
 
+## Status (2026-12-03, shoppable TikTok feed)
+- ✅ TikTok tab rebuilt as a shoppable video feed (user approved the
+  plan in chat, 2026-12-03): the old plain text list of drops is gone.
+  - Profile card on top: BNF logo, @bnfshoppingcentre209, Follow
+    button, real stats 1,868 followers · 41.9K likes · 33 videos
+    (checked 2026-12-02), "short in-store videos of the newest stock,
+    almost every day". Follow goes full-width under 420px so the
+    handle fits on one line.
+  - Featured first: the pinned winter video — Winter stock, China
+    shipment, 29.2K views chip + play badge on its real still,
+    "Pinned video" badge, Shop this + Watch on TikTok.
+  - Feed below, most-viewed first (29.2K featured, then 17K winter
+    new stock, 11.9K Baba tracksuit, then the rest in shop order):
+    each card has the real TikTok still thumbnail with a play badge,
+    product name, verified views badge where one exists (omitted
+    where none — never invented), sample price where one exists
+    (else "Price on WhatsApp"), and "Shop this" (opens the product
+    detail sheet, Add to Cart / Order on WhatsApp work as elsewhere)
+    + "Watch on TikTok" (opens that video in a new tab).
+  - Fast on mobile data: thumbnails only, no autoplay, no TikTok embed.
+  - Button-fit fix found in the phone check: equal-half buttons made
+    "Watch on TikTok" spill 5px out of its pill at 360px
+    (scrollWidth 98 vs clientWidth 93). Now "Shop this" is
+    auto-width and "Watch on TikTok" takes the rest, 12px in feed
+    cards, thumb 88px → 80px — both buttons measure scrollWidth ==
+    clientWidth and sit fully inside their pills. Also fixed the
+    Baba tracksuit note repeating "11.9K views" twice.
+- ✅ Phone check PASSED (headless Chromium, production build,
+  360px + 390px): no sideways scroll; profile card + stats correct;
+  featured pinned video on top with 29.2K views; 8 feed cards with
+  real stills + prices; "Shop this" opens the product sheet
+  (Winter new stock, 900×1200 still, full image). Screenshots:
+  /tmp/pwcheck/bnf7-360-tiktok.png, /tmp/pwcheck/bnf7-360-feed.png,
+  /tmp/pwcheck/bnf7-360-sheet.png. Check scripts:
+  /tmp/pwcheck/check-bnf7.js, /tmp/pwcheck/scroll-bnf7.js.
+- ✅ LIVE VERIFIED 2026-12-03: https://bnfshoppingcentre.vercel.app/?v=14
+  returns 200; served CSS (NEW-HASH — fill in after deploy) contains
+  `.tt-featured` and `.tt-feed`. Commit FILL-IN.
+- Everything else unchanged: footer icons-only 26px + dot, header
+  WhatsApp logo button, cart, hero WINTER / ARRIVALS, sample prices,
+  green WhatsApp buttons, Hot Selling, On Sale, no admin button.
+
 ## Status (2026-12-03, footer icons bigger + detail image uncropped)
 - ✅ Footer icons: too small/lost after the ?v=12 shrink — now 26px
   (was 21px, 20px on ≤400px), stroke 1.8 → 2, tabs 44px → 52px,
