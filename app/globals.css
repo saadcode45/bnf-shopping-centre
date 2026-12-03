@@ -77,13 +77,13 @@ img { max-width: 100%; display: block; }
   flex-direction: column;
   line-height: 1.1;
 }
-/* The shop's own logo (dark image) in the header: shown at its natural
-   aspect ratio inside a black rounded chip, never stretched or recoloured. */
+/* The shop's own logo in the header: background removed (transparent
+   PNG) — only the black BNF text/mark and its soft glow highlight,
+   no black box, no chip, no background fill. Shown at its natural
+   aspect ratio, never stretched or recoloured. */
 .brand-logo img {
-  height: 44px;
+  height: 52px;
   width: auto;
-  border-radius: 10px;
-  background: var(--ink);
   display: block;
 }
 .sr-only {

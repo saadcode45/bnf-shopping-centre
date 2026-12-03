@@ -24,6 +24,24 @@ User: "why you added shop admin button on website? white and black were main col
 - ✅ Pushed to GitHub: https://github.com/saadcode45/bnf-shopping-centre — branch `main`
   (commit for this redesign is recorded in the push output; see git log).
 - ✅ Live: https://bnf-shopping-centre.vercel.app — commit 5ceada0 auto-deployed via the GitHub integration and verified 2026-12-03 07:34 UTC with a fresh crawl of ?v=4: Home view renders ("9 styles in store", New in — winter, trending products with Price on WhatsApp / Order). The Vercel connector is still blocked by the team-scope 403, so the deployment's Ready state was confirmed from the served page, not from the Vercel dashboard — a live phone-width visual check of the tab bar is still pending (desktop browser only).
+
+## Header logo fix (2026-12-03) — background removed
+User: the logo image was not good in the header (black box). Fix:
+- `public/logo-transparent.png` (new): the black background cut out with a
+  flood-fill from the image edges through dark pixels, feathered edge.
+  Only the black BNF text/mark and its soft grey glow highlight remain —
+  no black background, no chip, no box. The mark itself was not stretched
+  or recoloured. The header shows it at 52px tall on the white glass
+  header, so the black text reads clearly (white-on-white would have
+  vanished, so the transparent version keeps the mark's own black
+  letterforms — no dark header strip was added).
+- Header (`app/page.jsx` + `app/globals.css`): img now uses
+  `/logo-transparent.png`, 52px, no background fill, no border-radius.
+- Hero logo unchanged (still `public/logo.png` on its black hero) —
+  the complaint was about the header only.
+- Phone check (local production build, headless Chromium): 360px and
+  390px screenshots show the header logo with no black box, legible,
+  fitting next to the green WhatsApp button, no sideways scroll.
 - ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
   The site works fully without it (bundled verified catalogue), and the
   /admin price page shows a clear error until the table exists.

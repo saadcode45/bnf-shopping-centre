@@ -25,8 +25,10 @@ export default async function Home() {
       <header className="header">
         <div className="container header-inner">
           <a className="brand brand-logo" href="#top" aria-label="BNF Shopping Centre — home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="BNF Shopping Centre" width="211" height="228" />
+            {/* Header logo: background removed (public/logo-transparent.png) —
+                only the black BNF text/mark and its soft glow highlight, no
+                black box, no chip, no background fill. */}
+            <img src="/logo-transparent.png" alt="BNF Shopping Centre" width="211" height="228" />
           </a>
           <a className="btn btn-whatsapp btn-sm header-cta" href={waGeneral}>
             WhatsApp Order
