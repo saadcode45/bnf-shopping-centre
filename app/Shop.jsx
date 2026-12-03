@@ -47,7 +47,7 @@ function IconList() {
 // The Shop tab of the app: search, filters, sort, product grid.
 // Product detail opens through onSelect (the sheet lives in AppShell,
 // so a product tapped on Home opens the same detail).
-export default function Shop({ products, initialFilter = "All", onSelect, saved, onToggleSaved }) {
+export default function Shop({ products, initialFilter = "All", onSelect, saved, onToggleSaved, onAdd }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(initialFilter);
   const [sort, setSort] = useState("featured");
@@ -179,7 +179,7 @@ export default function Shop({ products, initialFilter = "All", onSelect, saved,
       ) : (
         <div className={`product-grid${density === "list" ? " product-list" : ""}`}>
           {visible.map((p, i) => (
-            <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={onToggleSaved} onSelect={onSelect} />
+            <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={onToggleSaved} onSelect={onSelect} onAdd={onAdd} />
           ))}
         </div>
       )}

@@ -1,5 +1,96 @@
 # BNF Shopping Centre — build log
 
+## Status (2026-12-03, hero rebuild + cart + sample images/prices)
+- ✅ Hero REBUILT as a premium brand hero (see "Hero rebuild" below).
+- ✅ Buttons resized for a 360px phone (see "Button sizing" below).
+- ✅ Product images + SAMPLE prices on every product (see below).
+- ✅ Cart added (see "Cart" below).
+- ✅ Local phone check PASSED (headless Chromium, production build,
+  360px + 390px): hero headline "WINTER / ARRIVALS", no stats in
+  hero, hero image 320×400 at 360px; all 6 tabs with no sideways
+  scroll and zero overflowing buttons; cart flow end-to-end — 9 Add
+  buttons, badge 1 → 2, cart view with 2 items, total Rs 5,498
+  (2,999 + 2,499), WhatsApp link carries both items + total to
+  wa.me/923116471209, qty + → Rs 8,497, badge 3, cart still there
+  after reload. Screenshots: /tmp/pwcheck/bnf6-hero-360.png (hero +
+  header cart badge visible).
+- ⏳ Live verification of this build (?v=9) still to do after push.
+- ⏳ Supabase table: NOT yet created — see "Supabase (one-time setup)".
+  The site works fully without it (bundled verified catalogue), and the
+  /admin price page shows a clear error until the table exists.
+
+## ⚠️ SAMPLES — prices and photos are NOT shop-confirmed
+User asked for sample prices and sample images (2026-12-03). These
+MUST be replaced/confirmed before the site is shown to the shop as
+final:
+- PRICES: every product carries a sample price_pkr — Rs 1,499 (Baba
+  baggy jeans), Rs 1,999 (Camofly sweat shirts, Baba tracksuit),
+  Rs 2,499 (Winter China shipment, Baggy denim, Waistcoat),
+  Rs 2,999 (Winter new stock, Safari suit, Baggy denim balloon-fit).
+  The shop has NOT confirmed any of these. Change each one on /admin
+  (price_pkr in Supabase) or in Table Editor / SQL — every product's
+  price is editable there, and the site shows the new price within
+  ~60 seconds, no rebuild. The On Sale 8,500 → 3,500 card is NOT a
+  sample — it is the shop's own TikTok sale post, shown honestly with
+  no product attached.
+- PHOTOS: product images are stills from BNF's OWN TikTok videos for
+  each product (downloaded to public/products/<slug>.jpg), except
+  winter-new-stock, whose video cover could not be fetched — that one
+  uses a generic winter jacket photo (Unsplash photo-1591047139829,
+  a brown bomber jacket on a hanger). The stills show the actual
+  products on video, but they are video frames, not studio photos —
+  swap them for proper product photos when the shop supplies them
+  (change the file in public/products/ or the photo_url on /admin).
+
+## Hero rebuild (2026-12-03)
+User: the hero "doesn't look like a premium brand website" — picked
+"Rebuild hero with a big winter visual".
+- One big visible headline: WINTER / ARRIVALS (was: sr-only h1 +
+  address eyebrow + bio sentence). Subline: "New winter stock just
+  arrived — the China shipment, in store now."
+- One big winter visual, dominant: a real still from the shop's own
+  pinned TikTok (Winter stock — China shipment, 29.2K views),
+  public/hero-winter.jpg (933×1365, from the video's cover frame),
+  with a play badge and "Watch on TikTok · 29.2K views" chip, linked
+  to the video. No stock photo.
+- One clear CTA: "Shop Winter" (primary, opens Shop filtered to
+  Winter) + green "Order on WhatsApp" secondary. Third competing
+  button (Watch on TikTok) dropped from the hero — the visual itself
+  links to the video.
+- TikTok follower/like/video stats moved OUT of the hero — they stay
+  on the Visit tab and the TikTok tab. The hero no longer leads with
+  small-shop follower counts.
+
+## Button sizing (2026-12-03)
+User: "some buttons are too big for the mobile screen".
+- Base button tap height 52px → 46px, font 16px → 15px, padding
+  12px 22px → 11px 18px. Small buttons stay 44px min-height.
+- Hero CTAs now sit side-by-side on a 360px phone (155px each at
+  360px, 170px at 390px), 46px high, no wrapping, no overflow.
+- Visit tab buttons also side-by-side, compact. Product, sheet,
+  Order and Visit buttons all share the 46px baseline; every view
+  phone-checked at 360px and 390px with zero overflowing buttons.
+
+## Cart (2026-12-03)
+User: "yes, add a cart".
+- Add to Cart on every product card (outline button, shows "Added ✓"
+  for ~1s) and in the product detail sheet (above Order on WhatsApp).
+- Header cart icon with a count badge (in the glass header, next to
+  the WhatsApp Order button). Tapping it opens the Cart view. The
+  footer stays 6 tabs (Home/Shop/Categories/TikTok/Order/Visit) — the
+  cart is NOT a 7th tab, so the tab bar still fits at 360px. The
+  Order tab also has a "View cart (n items — Rs …)" button.
+- Cart view: item thumb, title, unit price, quantity − / + steppers,
+  remove, line totals, grand total in Rs. Checkout is WhatsApp only:
+  one big green "Order cart on WhatsApp" button sends the whole cart
+  in ONE message to 03116471209 (wa.me/923116471209) with each item,
+  quantity, price and the total. Per-product Order on WhatsApp kept.
+- Cart persists in localStorage ("bnf-cart") across refreshes.
+  Empty cart shows an honest empty state with a Shop now button.
+- Totals use the site's prices (the samples above). An item with no
+  price is flagged under the total ("the shop will confirm those on
+  WhatsApp") — currently no product is unpriced.
+
 ## Status (2026-12-03, hero logo removed)
 - ✅ Hero logo REMOVED (commit 4424236) — hero is text-only now; header logo kept. Built locally clean, phone-checked at 360/390px, pushed to GitHub — live via the Vercel GitHub integration.
 - ✅ LIVE VERIFIED 2026-12-03 08:01 UTC: https://bnf-shopping-centre.vercel.app/?v=7 returns 200 and its served HTML contains only src="/logo-transparent.png" (the header logo) — no /logo.png hero image. Local phone check (headless Chromium, production build): hero has no img, header logo present (48px), no sideways scroll at 360/390px, all 6 tabs fit. Screenshot: /tmp/pwcheck/bnf-hero-360.png.

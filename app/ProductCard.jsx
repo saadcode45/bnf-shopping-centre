@@ -25,9 +25,20 @@ export function Price({ pricePkr }) {
 }
 
 // One product card, shared by the Shop grid and the Home featured row.
-// No stock photos: the black tile with the monogram stands in for a
-// product photo until the shop adds a real photo link.
-export default function ProductCard({ product: p, index = 0, saved, onToggleSaved, onSelect }) {
+// Product photos are stills from BNF's own TikTok videos for each
+// product (one generic winter jacket photo for winter-new-stock) —
+// real frames of the actual stock, standing in until the shop supplies
+// proper product photos. The TikTok "Watch" link stays on every card.
+import { useState } from "react";
+
+export default function ProductCard({ product: p, index = 0, saved, onToggleSaved, onSelect, onAdd }) {
+  const [added, setAdded] = useState(false);
+  const handleAdd = (e) => {
+    e.stopPropagation();
+    onAdd?.(p);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1200);
+  };
   return (
     <article
       className="product-card"
@@ -60,6 +71,13 @@ export default function ProductCard({ product: p, index = 0, saved, onToggleSave
         <p className="product-note">{p.note}</p>
         <div className="product-foot">
           <Price pricePkr={p.price_pkr} />
+          <button
+            type="button"
+            className="btn btn-outline-dark btn-sm product-add"
+            onClick={handleAdd}
+          >
+            {added ? "Added ✓" : "Add to Cart"}
+          </button>
           <a
             className="btn btn-whatsapp btn-sm product-order"
             href={waLink(p.ask)}

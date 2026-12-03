@@ -6,13 +6,20 @@
 -- Only verified rows are seeded here: no invented prices, products,
 -- sizes or colours.
 --
--- PRICES: a price is the `price_pkr` column (whole rupees, e.g. 3500).
+-- PRICES (SAMPLES — user asked for these, 2026-12-03): the seeded
+-- price_pkr values (Rs 1,499 / 1,999 / 2,499 / 2,999) are SAMPLES ONLY.
+-- The shop has NOT confirmed any of them — they must be replaced on
+-- /admin (or in Table Editor) before the site is shown to the shop as
+-- final. A price is the `price_pkr` column (whole rupees, e.g. 3500).
 -- Leave it NULL and the site shows "Price on WhatsApp". Set it — in
 -- Supabase Table Editor, with SQL below, or on the site's /admin page —
 -- and the site shows "Rs 3,500" within ~60 seconds, with no rebuild
--- and no redeploy. Never put a price here unless the shop confirmed it.
--- The one sale seen on TikTok (8500 crossed to 3500, no product named)
--- is deliberately NOT seeded as any product's price.
+-- and no redeploy. The one sale seen on TikTok (8500 crossed to 3500,
+-- no product named) is deliberately NOT seeded as any product's price.
+-- PHOTOS: photo_url points at /products/<slug>.jpg — stills from BNF's
+-- own TikTok videos for each product (one generic winter jacket photo
+-- for winter-new-stock). They stand in until the shop supplies proper
+-- product photos; swap the file or the URL to change one.
 
 create table if not exists public.bnf_products (
   id uuid primary key default gen_random_uuid(),
@@ -55,20 +62,20 @@ create policy "Owner edit bnf_products"
   with check (true);
 
 -- Winter new arrivals (pinned TikTok videos)
-insert into public.bnf_products (kind, slug, title, note, views, tiktok_url, ask, sort_order, category, price_pkr) values
-('winter', 'winter-new-stock', 'Winter new stock', 'New arrivals winter stock — pinned on TikTok', '17K views', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7698724372516769045', 'Salam BNF, I want the new winter stock. What is the price?', 1, 'Winter', null),
-('winter', 'winter-china-shipment', 'Winter stock — China shipment', 'Winter new stock, China shipment arrived — pinned on TikTok', '29.2K views', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7696185891395620148', 'Salam BNF, I want the winter stock from the China shipment. What is the price?', 2, 'Winter', null)
+insert into public.bnf_products (kind, slug, title, note, views, tiktok_url, ask, sort_order, category, price_pkr, photo_url) values
+('winter', 'winter-new-stock', 'Winter new stock', 'New arrivals winter stock — pinned on TikTok', '17K views', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7698724372516769045', 'Salam BNF, I want the new winter stock. What is the price?', 1, 'Winter', 2999, '/products/winter-new-stock.jpg'),
+('winter', 'winter-china-shipment', 'Winter stock — China shipment', 'Winter new stock, China shipment arrived — pinned on TikTok', '29.2K views', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7696185891395620148', 'Salam BNF, I want the winter stock from the China shipment. What is the price?', 2, 'Winter', 2499, '/products/winter-china-shipment.jpg')
 on conflict (slug) do nothing;
 
 -- Latest drops (TikTok videos)
-insert into public.bnf_products (kind, slug, title, note, tiktok_url, ask, sort_order, category, price_pkr) values
-('drop', 'camofly-sweat-shirts', 'Camofly sweat shirts', 'Sweat shirts, just in', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7714943888196226324', 'Salam BNF, I want the Camofly sweat shirts. What is the price?', 1, 'Sweat Shirts', null),
-('drop', 'safari-suit-elite', 'Safari suit — elite class', 'Safari suits', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7714642702993722644', 'Salam BNF, I want the safari suit. What is the price?', 2, 'Safari Suits', null),
-('drop', 'baba-baggy-jeans', 'Baba baggy jeans', 'Children''s baggy jeans', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7714582597535386901', 'Salam BNF, I want the Baba baggy jeans. What is the price?', 3, 'Jeans', null),
-('drop', 'baba-tracksuit', 'Baba tracksuit', 'Children''s tracksuit — 11.9K views on TikTok', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7714372115851414804', 'Salam BNF, I want the Baba tracksuit. What is the price?', 4, 'Tracksuits', null),
-('drop', 'baggy-denim-balloon-fit', 'Baggy denim balloon-fit', 'Baggy denim jeans, balloon fit', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7713998424533650708', 'Salam BNF, I want the baggy denim balloon-fit jeans. What is the price?', 5, 'Jeans', null),
-('drop', 'baggy-denim', 'Baggy denim', 'Baggy denim jeans', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7713590294180236565', 'Salam BNF, I want the baggy denim jeans. What is the price?', 6, 'Jeans', null),
-('drop', 'waistcoat-12-colours', 'Waistcoat — 12 colours', 'Waistcoats, new arrivals in 12 colours', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7713476227503279380', 'Salam BNF, I want the waistcoat. What is the price and which colours are available?', 7, 'Waistcoats', null)
+insert into public.bnf_products (kind, slug, title, note, tiktok_url, ask, sort_order, category, price_pkr, photo_url) values
+('drop', 'camofly-sweat-shirts', 'Camofly sweat shirts', 'Sweat shirts, just in', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7714943888196226324', 'Salam BNF, I want the Camofly sweat shirts. What is the price?', 1, 'Sweat Shirts', 1999, '/products/camofly-sweat-shirts.jpg'),
+('drop', 'safari-suit-elite', 'Safari suit — elite class', 'Safari suits', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7714642702993722644', 'Salam BNF, I want the safari suit. What is the price?', 2, 'Safari Suits', 2999, '/products/safari-suit-elite.jpg'),
+('drop', 'baba-baggy-jeans', 'Baba baggy jeans', 'Children''s baggy jeans', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7714582597535386901', 'Salam BNF, I want the Baba baggy jeans. What is the price?', 3, 'Jeans', 1499, '/products/baba-baggy-jeans.jpg'),
+('drop', 'baba-tracksuit', 'Baba tracksuit', 'Children''s tracksuit — 11.9K views on TikTok', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7714372115851414804', 'Salam BNF, I want the Baba tracksuit. What is the price?', 4, 'Tracksuits', 1999, '/products/baba-tracksuit.jpg'),
+('drop', 'baggy-denim-balloon-fit', 'Baggy denim balloon-fit', 'Baggy denim jeans, balloon fit', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7713998424533650708', 'Salam BNF, I want the baggy denim balloon-fit jeans. What is the price?', 5, 'Jeans', 2999, '/products/baggy-denim-balloon-fit.jpg'),
+('drop', 'baggy-denim', 'Baggy denim', 'Baggy denim jeans', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7713590294180236565', 'Salam BNF, I want the baggy denim jeans. What is the price?', 6, 'Jeans', 2499, '/products/baggy-denim.jpg'),
+('drop', 'waistcoat-12-colours', 'Waistcoat — 12 colours', 'Waistcoats, new arrivals in 12 colours', 'https://www.tiktok.com/@bnfshoppingcentre209/video/7713476227503279380', 'Salam BNF, I want the waistcoat. What is the price and which colours are available?', 7, 'Waistcoats', 2499, '/products/waistcoat-12-colours.jpg')
 on conflict (slug) do nothing;
 
 -- Categories

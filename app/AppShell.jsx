@@ -23,6 +23,15 @@ function IconClose() {
   );
 }
 
+function IconCart() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z" />
+      <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" />
+    </svg>
+  );
+}
+
 // BNF as a mobile web app: one screen per tab, no long article scroll.
 // Tabs: Home / Shop / Categories / TikTok / Order / Visit. Tapping a tab
 // switches the view instantly; the glass tab bar is the navigation.
@@ -31,6 +40,11 @@ export default function AppShell({ products }) {
   const [shopFilter, setShopFilter] = useState("All");
   const [saved, setSaved] = useState([]);
   const [selected, setSelected] = useState(null);
+  // Cart: [{slug, qty}], persisted in localStorage. Checkout is
+  // WhatsApp only — one message with the whole cart, no account,
+  // no payment on the site.
+  const [cart, setCart] = useState([]);
+  const [cartLoaded, setCartLoaded] = useState(false);
 
   useEffect(() => {
     try {
@@ -43,6 +57,53 @@ export default function AppShell({ products }) {
       localStorage.setItem("bnf-saved", JSON.stringify(saved));
     } catch {}
   }, [saved]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("bnf-cart");
+      if (raw) setCart(JSON.parse(raw));
+    } catch {}
+    setCartLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!cartLoaded) return;
+    try {
+      localStorage.setItem("bnf-cart", JSON.stringify(cart));
+    } catch {}
+  }, [cart, cartLoaded]);
+
+  const addToCart = (product) => {
+    setCart((c) => {
+      const found = c.find((x) => x.slug === product.slug);
+      if (found) return c.map((x) => (x.slug === product.slug ? { ...x, qty: x.qty + 1 } : x));
+      return [...c, { slug: product.slug, qty: 1 }];
+    });
+  };
+  const setQty = (slug, qty) => {
+    setCart((c) =>
+      qty <= 0 ? c.filter((x) => x.slug !== slug) : c.map((x) => (x.slug === slug ? { ...x, qty } : x))
+    );
+  };
+  const cartItems = useMemo(
+    () =>
+      cart
+        .map((ci) => {
+          const p = products.find((x) => x.slug === ci.slug);
+          return p ? { ...p, qty: ci.qty } : null;
+        })
+        .filter(Boolean),
+    [cart, products]
+  );
+  const cartCount = cartItems.reduce((n, i) => n + i.qty, 0);
+  // Total sums priced items only; an item with no price is confirmed
+  // on WhatsApp and flagged under the total (every product currently
+  // carries a sample price, so this is a safety net, not the norm).
+  const cartUnpriced = cartItems.some((i) => !formatPrice(i.price_pkr));
+  const cartTotal = cartItems.reduce((n, i) => n + (Number(i.price_pkr) || 0) * i.qty, 0);
+  const cartWaLink = waLink(
+    `Salam BNF Shopping Centre, I want to order:\n${cartItems
+      .map((i) => `• ${i.title} x${i.qty} — ${formatPrice(i.price_pkr * i.qty) || "price on WhatsApp"}`)
+      .join("\n")}\nTotal: ${formatPrice(cartTotal) || "to be confirmed"}\nPlease confirm my order.`
+  );
 
   const toggleSaved = (e, slug) => {
     e.stopPropagation();
@@ -75,6 +136,31 @@ export default function AppShell({ products }) {
   }, [selected, products]);
 
   return (
+    <>
+      <header className="header">
+        <div className="container header-inner">
+          <a className="brand brand-logo" href="#top" aria-label="BNF Shopping Centre — home">
+            {/* Header logo: background removed (public/logo-transparent.png) —
+                only the black BNF text/mark and its soft glow highlight, no
+                black box, no chip, no background fill. */}
+            <img src="/logo-transparent.png" alt="BNF Shopping Centre" width="211" height="228" />
+          </a>
+          <div className="header-actions">
+            <button
+              type="button"
+              className="cart-btn"
+              onClick={() => switchTab("cart")}
+              aria-label={cartCount > 0 ? `Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}` : "Cart, empty"}
+            >
+              <IconCart />
+              {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+            </button>
+            <a className="btn btn-whatsapp btn-sm header-cta" href={waGeneral}>
+              WhatsApp Order
+            </a>
+          </div>
+        </div>
+      </header>
     <main id="top" className="app-shell">
       {/* ---------- HOME ---------- */}
       {tab === "home" && (
@@ -121,7 +207,7 @@ export default function AppShell({ products }) {
               <p className="section-lead" style={{ marginTop: -6 }}>Most watched on the shop&apos;s TikTok.</p>
               <div className="product-grid">
                 {hot.map((p, i) => (
-                  <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} />
+                  <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} onAdd={addToCart} />
                 ))}
               </div>
               <div className="view-head" style={{ marginTop: 32 }}>
@@ -130,7 +216,7 @@ export default function AppShell({ products }) {
               </div>
               <div className="product-grid">
                 {winter.map((p, i) => (
-                  <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} />
+                  <ProductCard key={p.slug} product={p} index={i} saved={saved} onToggleSaved={toggleSaved} onSelect={setSelected} onAdd={addToCart} />
                 ))}
               </div>
 
@@ -170,6 +256,7 @@ export default function AppShell({ products }) {
               onSelect={setSelected}
               saved={saved}
               onToggleSaved={toggleSaved}
+              onAdd={addToCart}
             />
           </div>
         </div>
@@ -237,6 +324,9 @@ export default function AppShell({ products }) {
             <div className="container">
               <h2>Order on WhatsApp</h2>
               <p className="section-lead">No cart, no account — just WhatsApp, like the shop already does on TikTok.</p>
+              <button type="button" className="btn btn-black btn-block" style={{ marginBottom: 20 }} onClick={() => switchTab("cart")}>
+                View cart{cartCount > 0 ? ` (${cartCount} item${cartCount === 1 ? "" : "s"} — ${formatPrice(cartTotal) || "to be confirmed"})` : " — empty"}
+              </button>
               <div className="steps">
                 <div className="step"><span className="step-num">1</span><h3>Pick a style</h3><p>Choose a product in the Shop tab.</p></div>
                 <div className="step"><span className="step-num">2</span><h3>Message on WhatsApp</h3><p>Tap Order — your message opens in WhatsApp to {WA_DISPLAY}.</p></div>
@@ -298,6 +388,67 @@ export default function AppShell({ products }) {
         </div>
       )}
 
+      {/* ---------- CART ---------- */}
+      {tab === "cart" && (
+        <div className="view" key="cart">
+          <section className="section section-tight">
+            <div className="container">
+              <h2>Your cart</h2>
+              {cartItems.length === 0 ? (
+                <div className="empty">
+                  <h3>Your cart is empty</h3>
+                  <p>Nothing in here yet — pick a winter style, a sweat shirt or a tracksuit and add it.</p>
+                  <div className="empty-actions">
+                    <button type="button" className="btn btn-black" onClick={() => goShop("All")}>Shop now</button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="cart-list">
+                    {cartItems.map((i) => (
+                      <article key={i.slug} className="cart-item">
+                        {i.photo_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img className="cart-thumb" src={i.photo_url} alt={i.title} />
+                        ) : (
+                          <span className="cart-thumb cart-thumb-tile" aria-hidden="true">{i.tile}</span>
+                        )}
+                        <div className="cart-main">
+                          <h3>{i.title}</h3>
+                          <p>{formatPrice(i.price_pkr) || "Price on WhatsApp"}</p>
+                        </div>
+                        <div className="cart-qty" aria-label={`Quantity for ${i.title}`}>
+                          <button type="button" className="qty-btn" onClick={() => setQty(i.slug, i.qty - 1)} aria-label="Decrease quantity">−</button>
+                          <span className="qty-num">{i.qty}</span>
+                          <button type="button" className="qty-btn" onClick={() => setQty(i.slug, i.qty + 1)} aria-label="Increase quantity">+</button>
+                        </div>
+                        <div className="cart-line">
+                          <strong>{formatPrice(i.price_pkr * i.qty) || "—"}</strong>
+                          <button type="button" className="cart-remove" onClick={() => setQty(i.slug, 0)}>Remove</button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                  <div className="cart-total">
+                    <span>Total</span>
+                    <strong>{formatPrice(cartTotal) || "To be confirmed"}</strong>
+                  </div>
+                  {cartUnpriced && (
+                    <p className="cart-note">Some items have no price yet — the shop will confirm those on WhatsApp.</p>
+                  )}
+                  <a className="btn btn-whatsapp btn-block" style={{ marginTop: 16 }} href={cartWaLink}>
+                    Order cart on WhatsApp — {formatPrice(cartTotal) || "to be confirmed"}
+                  </a>
+                  <button type="button" className="btn btn-outline-dark btn-block" style={{ marginTop: 10 }} onClick={() => goShop("All")}>
+                    Continue shopping
+                  </button>
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* ---------- Product detail sheet (shared by Home / Shop / Order) ---------- */}
       {selected && (
         <div className="sheet-backdrop" onClick={() => setSelected(null)}>
@@ -325,6 +476,13 @@ export default function AppShell({ products }) {
                   {formatPrice(selected.price_pkr) ? "Order on WhatsApp" : "Price shared on WhatsApp"}
                 </span>
               </div>
+              <button
+                type="button"
+                className="btn btn-outline-dark btn-block"
+                onClick={() => addToCart(selected)}
+              >
+                Add to Cart — {formatPrice(selected.price_pkr) || "Price on WhatsApp"}
+              </button>
               <a className="btn btn-whatsapp btn-block" href={waLink(selected.ask)}>
                 Order on WhatsApp — {formatPrice(selected.price_pkr) ? formatPrice(selected.price_pkr) : "ask price"}
               </a>
@@ -357,5 +515,6 @@ export default function AppShell({ products }) {
 
       <TabBar active={tab} onSelect={switchTab} />
     </main>
+    </>
   );
 }

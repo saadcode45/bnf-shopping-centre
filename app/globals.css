@@ -1201,3 +1201,26 @@ img { max-width: 100%; display: block; }
   .product-card { animation: none; }
   .sheet, .sheet-backdrop { animation: none; }
 }
+
+/* ---------- Header cart ---------- */
+.header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.cart-btn { position: relative; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); }
+.cart-btn svg { width: 22px; height: 22px; }
+.cart-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- Cart view ---------- */
+.cart-list { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.cart-item { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-card); padding: 12px; }
+.cart-thumb { width: 64px; height: 64px; flex-shrink: 0; border-radius: 10px; object-fit: cover; background: var(--ink); }
+.cart-thumb-tile { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 20px; }
+.cart-main { flex: 1; min-width: 0; }
+.cart-main h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.cart-main p { margin: 2px 0 0; font-size: 13px; color: var(--muted); font-weight: 700; }
+.cart-qty { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.qty-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff; font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; color: var(--ink); }
+.qty-num { min-width: 24px; text-align: center; font-weight: 800; font-size: 15px; }
+.cart-line { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.cart-line strong { font-size: 15px; }
+.cart-remove { background: none; border: none; padding: 0; font-size: 12px; font-weight: 700; color: var(--sale); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.cart-total { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 16px 4px 0; border-top: 1.5px solid var(--line-strong); font-size: 17px; }
+.cart-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
