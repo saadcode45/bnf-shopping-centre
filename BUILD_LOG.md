@@ -18,8 +18,12 @@
   Detail sheet for the tall winter trousers photo: natural 933×1365,
   displayed 317×464, ratio preserved 0.68, fully visible.
   Screenshots: /tmp/pwcheck/bnf6-360-home.png, /tmp/pwcheck/bnf6-360-sheet.png.
-- ✅ LIVE VERIFIED 2026-12-03 (see below): https://bnfshoppingcentre.vercel.app/?v=13
-  returns 200. Commit (see below).
+- ✅ LIVE VERIFIED 2026-12-03: https://bnfshoppingcentre.vercel.app/?v=13
+  returns 200; served CSS (fac80d2c81c10ff7.css — new hash, not the
+  ?v=12 one) contains `.tab svg{width:26px;height:26px}` and
+  `.sheet-media img{...max-height:58vh;object-fit:contain...}`.
+  Old domain bnf-shopping-centre.vercel.app also 200.
+  Commit b9de844.
 
 ## Footer tabs (2026-12-03) — icons only, dot indicator
 User: "Remove the text from footer buttons and instead of whole
