@@ -629,3 +629,39 @@ to any product.
   request a fresh reset link from /studio, since the old localhost link is
   dead.
 - Pushed to GitHub main; Vercel auto-deploys to bnfshoppingcentre.
+
+## Studio Home redesign (2026-12-03, live ?v=18)
+- Owner asked for a better Home layout with more sections; picked "all of them".
+- Layout (app/studio/page.jsx, DashboardTab only): Revenue is now a big black
+  hero card on top (large number, paid/delivered count, period label); Profit /
+  Orders / Avg order / WhatsApp taps are smaller cards below (2-col on phone,
+  4-col on desktop). Black/white minimal kept; green only for WhatsApp, red
+  only for sale — same as the rest of Studio.
+- Sales chart: plain-div bars, no chart library. Paid orders only, bucketed
+  by period (hourly for Today, daily for 7/30 days, monthly for All time).
+  With zero orders it shows a flat grey axis plus "No sales in this period
+  yet" — never invents sales.
+- Recent activity: latest 5 orders (customer, items, status, total) and
+  latest 5 WhatsApp taps (product, date), newest first; every row jumps to
+  the Orders tab. Honest empty states ("No orders yet", "No WhatsApp taps
+  yet — taps are not confirmed sales").
+- Quick actions row: + Add product, Record order, Put on sale (jump to the
+  right tab), View site (opens the live site in a new tab). No dead buttons.
+- Getting started checklist, computed from real data: sample prices still to
+  confirm (Rs 1,499–2,999 — flagged as placeholders, never presented as real
+  prices), products missing a cost price, products with no photo, shop
+  details missing in Settings (WhatsApp/address/hours), first order not yet
+  recorded. Each item links to where it is fixed; items clear themselves
+  when actually done. The sample-price item is the one exception: no code can
+  tell a sample price from a real one, so the owner marks it confirmed by
+  hand ("Mark confirmed" saves prices_confirmed=1 in bnf_settings).
+- Phone check (local, production build, real DashboardTab with mock data at
+  360px and 390px): no sideways scroll, hero/chart/quick actions fit,
+  zero overflowing elements, no console errors; with-data and empty states
+  both screenshotted and read. One fix from the screenshots: checklist now
+  shows friendly labels ("WhatsApp number") instead of raw DB keys.
+- NOT checked signed-in on live: the owner password is the user's, so the
+  live dashboard was verified only as /studio 200 + new section markers in
+  the served JS. Login, recovery flow, Products/Sale/Categories/Orders/
+  Settings untouched; no new tables, no /admin.
+- Pushed to GitHub main; Vercel auto-deploys to bnfshoppingcentre.

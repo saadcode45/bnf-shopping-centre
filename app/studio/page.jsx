@@ -59,6 +59,57 @@ function Stat({ label, value, sub }) {
   );
 }
 
+// Revenue buckets for the sales chart, built only from recorded paid
+// orders — never invented. Today = hourly, 7/30 days = daily,
+// All time = monthly (last 6 months when there are no orders yet, so
+// the chart still has an honest empty axis to fill in later).
+function chartBuckets(period, paid) {
+  const now = new Date();
+  if (period === "today") {
+    const buckets = Array.from({ length: 24 }, (_, h) => ({ key: String(h), label: `${h}:00`, value: 0 }));
+    for (const o of paid) {
+      const d = new Date(o.created_at);
+      if (d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) {
+        buckets[d.getHours()].value += Number(o.total_pkr) || 0;
+      }
+    }
+    return { buckets, labels: ["12am", "6am", "12pm", "6pm", "11pm"] };
+  }
+  if (period === "7d" || period === "30d") {
+    const days = period === "7d" ? 7 : 30;
+    const buckets = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 86400000);
+      buckets.push({ key: d.toDateString(), label: d.toLocaleDateString("en-PK", { day: "numeric", month: "short" }), value: 0 });
+    }
+    for (const o of paid) {
+      const b = buckets.find((x) => x.key === new Date(o.created_at).toDateString());
+      if (b) b.value += Number(o.total_pkr) || 0;
+    }
+    return { buckets, labels: [buckets[0]?.label, buckets[Math.floor(buckets.length / 2)]?.label, buckets[buckets.length - 1]?.label] };
+  }
+  const earliest = paid.length ? new Date(Math.min(...paid.map((o) => new Date(o.created_at).getTime()))) : null;
+  const startM = earliest
+    ? new Date(earliest.getFullYear(), earliest.getMonth(), 1)
+    : new Date(now.getFullYear(), now.getMonth() - 5, 1);
+  const buckets = [];
+  let cur = new Date(startM.getFullYear(), startM.getMonth(), 1);
+  while (cur <= now && buckets.length < 12) {
+    buckets.push({
+      key: `${cur.getFullYear()}-${cur.getMonth()}`,
+      label: cur.toLocaleDateString("en-PK", { month: "short", year: "2-digit" }),
+      value: 0,
+    });
+    cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+  }
+  for (const o of paid) {
+    const d = new Date(o.created_at);
+    const b = buckets.find((x) => x.key === `${d.getFullYear()}-${d.getMonth()}`);
+    if (b) b.value += Number(o.total_pkr) || 0;
+  }
+  return { buckets, labels: [buckets[0]?.label, buckets[buckets.length - 1]?.label] };
+}
+
 function SetupNotice({ status }) {
   const missing = Object.entries(status).filter(([, v]) => v === "missing");
   const denied = Object.entries(status).filter(([, v]) => v === "denied");
@@ -95,8 +146,9 @@ function SetupNotice({ status }) {
   );
 }
 
-function DashboardTab({ products, orders, intents, setup }) {
+function DashboardTab({ products, orders, intents, setup, settings, costs, setTab, reload }) {
   const [period, setPeriod] = useState("30d");
+  const [confirmingPrices, setConfirmingPrices] = useState(false);
   const start = periodStart(period);
   const confirmed = useMemo(
     () =>
@@ -131,6 +183,85 @@ function DashboardTab({ products, orders, intents, setup }) {
     [products]
   );
 
+  // Sales chart data — paid orders only, bucketed for the period.
+  const periodLabel = (PERIODS.find(([id]) => id === period) || ["", ""])[1];
+  const chart = useMemo(() => chartBuckets(period, paid), [period, paid]);
+  const chartMax = Math.max(...chart.buckets.map((b) => b.value), 0);
+
+  // Recent activity — newest first, capped at 5 each.
+  const recentOrders = useMemo(() => [...orders].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5), [orders]);
+  const recentTaps = useMemo(() => [...intents].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5), [intents]);
+
+  // Getting-started checklist, computed from real data only. An item
+  // clears itself when the underlying data is actually fixed — except
+  // the sample prices, which no code can tell apart from real prices,
+  // so the owner marks those confirmed by hand (saved in bnf_settings).
+  const missingCost = products.filter((p) => costs[p.slug] === null || costs[p.slug] === undefined || costs[p.slug] === "");
+  const missingPhoto = products.filter((p) => !p.photo_url);
+  const missingDetails = [
+    ["wa_number", "WhatsApp number"],
+    ["address", "address"],
+    ["hours", "hours"],
+  ].filter(([k]) => !settings[k]);
+  const pricesConfirmed = settings.prices_confirmed === "1";
+  const checklist = [
+    {
+      id: "prices",
+      done: pricesConfirmed,
+      text: "Confirm the product prices — the prices on the site are still the samples (Rs 1,499–2,999). Check each one with the shop and update it in Products.",
+      tab: "products",
+      action: "Go to Products",
+    },
+    {
+      id: "costs",
+      done: products.length > 0 && missingCost.length === 0,
+      text:
+        missingCost.length > 0
+          ? `Add cost prices — ${missingCost.length} product${missingCost.length === 1 ? "" : "s"} have no cost price, so profit is unknown for their orders.`
+          : "Add cost prices for every product.",
+      tab: "products",
+      action: "Go to Products",
+    },
+    {
+      id: "photos",
+      done: products.length > 0 && missingPhoto.length === 0,
+      text:
+        missingPhoto.length > 0
+          ? `Add product photos — ${missingPhoto.length} product${missingPhoto.length === 1 ? "" : "s"} have no photo yet.`
+          : "Add a photo for every product.",
+      tab: "products",
+      action: "Go to Products",
+    },
+    {
+      id: "details",
+      done: missingDetails.length === 0,
+      text:
+        missingDetails.length > 0
+          ? `Fill in the shop details — ${missingDetails.map(([, label]) => label).join(", ")} still missing in Settings.`
+          : "Fill in the shop details (WhatsApp, address, hours).",
+      tab: "settings",
+      action: "Go to Settings",
+    },
+    {
+      id: "first-order",
+      done: orders.length > 0,
+      text: "Record your first order — nothing counts as a sale until a WhatsApp order is recorded.",
+      tab: "orders",
+      action: "Go to Orders",
+    },
+  ];
+  const doneCount = checklist.filter((c) => c.done).length;
+
+  const markPricesConfirmed = async () => {
+    setConfirmingPrices(true);
+    const sb = getStudioClient();
+    const { error } = await sb.from("bnf_settings").upsert({ key: "prices_confirmed", value: "1" }, { onConflict: "key" });
+    setConfirmingPrices(false);
+    if (!error) reload();
+  };
+
+  const shortDate = (d) => new Date(d).toLocaleDateString("en-PK", { day: "numeric", month: "short" });
+
   return (
     <div>
       <SetupNotice status={setup} />
@@ -141,8 +272,15 @@ function DashboardTab({ products, orders, intents, setup }) {
           </button>
         ))}
       </div>
-      <div className="st-stats">
-        <Stat label="Revenue" value={formatPrice(revenue) || "Rs 0"} sub={`${paid.length} paid / delivered order${paid.length === 1 ? "" : "s"}`} />
+      <div className="st-hero">
+        <p className="st-hero-label">Revenue · {periodLabel}</p>
+        <p className="st-hero-value">{formatPrice(revenue) || "Rs 0"}</p>
+        <p className="st-hero-sub">
+          {paid.length} paid / delivered order{paid.length === 1 ? "" : "s"}
+          {unknownCostCount > 0 ? ` · profit unknown for ${unknownCostCount} (no cost price)` : ""}
+        </p>
+      </div>
+      <div className="st-stats st-stats-small">
         <Stat
           label="Profit"
           value={unknownCostCount === 0 ? formatPrice(profit) || "Rs 0" : `${formatPrice(profit) || "Rs 0"}*`}
@@ -152,6 +290,98 @@ function DashboardTab({ products, orders, intents, setup }) {
         <Stat label="Avg order" value={formatPrice(avgOrder) || "Rs 0"} sub="Paid / delivered only" />
         <Stat label="WhatsApp taps" value={String(taps.length)} sub="Customers who tapped Order — not confirmed sales" />
       </div>
+
+      <div className="st-quick" aria-label="Quick actions">
+        <button type="button" onClick={() => setTab("products")}>+ Add product</button>
+        <button type="button" onClick={() => setTab("orders")}>Record order</button>
+        <button type="button" onClick={() => setTab("sale")}>Put on sale</button>
+        <a href="/" target="_blank" rel="noreferrer">View site ↗</a>
+      </div>
+
+      <section className="st-panel">
+        <h3>Sales · {periodLabel}</h3>
+        <p className="st-note">Revenue from paid / delivered orders only — nothing here is estimated.</p>
+        <div className="st-chart" role="img" aria-label={paid.length === 0 ? "No sales in this period" : `Revenue ${periodLabel}: ${formatPrice(revenue) || "Rs 0"}`}>
+          {chart.buckets.map((b) => (
+            <div
+              key={b.key}
+              className={b.value > 0 ? "st-bar" : "st-bar st-bar-zero"}
+              style={{ height: `${chartMax > 0 ? Math.max(4, Math.round((b.value / chartMax) * 100)) : 2}%` }}
+              title={`${b.label}: ${formatPrice(b.value) || "Rs 0"}`}
+            />
+          ))}
+        </div>
+        <div className="st-chart-labels">
+          {chart.labels.map((l, i) => (
+            <span key={i}>{l}</span>
+          ))}
+        </div>
+        {paid.length === 0 && <p className="st-empty">No sales in this period yet — record your first WhatsApp order in the Orders tab and the chart fills in.</p>}
+      </section>
+
+      <section className="st-panel">
+        <h3>Recent activity</h3>
+        <h4>Latest orders</h4>
+        {recentOrders.length === 0 ? (
+          <p className="st-empty">No orders yet.</p>
+        ) : (
+          <div>
+            {recentOrders.map((o) => (
+              <button key={o.id} type="button" className="st-act-row" onClick={() => setTab("orders")}>
+                <span>
+                  <strong>{o.customer_name || "Walk-in customer"}</strong>
+                  <span className="st-act-sub">
+                    {(o.items || []).length} item{(o.items || []).length === 1 ? "" : "s"} · {o.status} · {shortDate(o.created_at)}
+                  </span>
+                </span>
+                <span className="st-act-right">{formatPrice(o.total_pkr) || "Rs 0"}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <h4>Latest WhatsApp taps</h4>
+        {recentTaps.length === 0 ? (
+          <p className="st-empty">No WhatsApp taps yet — taps are not confirmed sales.</p>
+        ) : (
+          <div>
+            {recentTaps.map((i) => (
+              <button key={i.id} type="button" className="st-act-row" onClick={() => setTab("orders")}>
+                <span>
+                  <strong>{i.product_title || i.product_slug || "Cart order"}</strong>
+                  <span className="st-act-sub">Tapped Order on WhatsApp · {shortDate(i.created_at)}</span>
+                </span>
+                <span className="st-act-right">Tap</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="st-panel">
+        <h3>Getting started · {doneCount} of {checklist.length} done</h3>
+        {doneCount === checklist.length ? (
+          <p className="st-empty">All set — prices confirmed, costs and photos in place, shop details filled, first order recorded.</p>
+        ) : (
+          <div>
+            {checklist.map((c) => (
+              <div key={c.id} className={c.done ? "st-check-item st-check-done" : "st-check-item"}>
+                <span className="st-check-mark" aria-hidden="true">{c.done ? "✓" : "○"}</span>
+                <span className="st-check-text">{c.text}</span>
+                {!c.done && c.id === "prices" && (
+                  <button type="button" className="btn btn-black btn-sm" disabled={confirmingPrices} onClick={markPricesConfirmed}>
+                    {confirmingPrices ? "Saving…" : "Mark confirmed"}
+                  </button>
+                )}
+                {!c.done && c.id !== "prices" && (
+                  <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => setTab(c.tab)}>
+                    {c.action}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div className="st-panels">
         <section className="st-panel">
@@ -510,7 +740,7 @@ export default function StudioPage() {
             <p className="st-note">If the table does not exist yet, run supabase/bnf_dashboard.sql in the Supabase SQL Editor.</p>
           </div>
         )}
-        {tab === "dashboard" && <DashboardTab products={products} orders={orders} intents={intents} setup={setup} />}
+        {tab === "dashboard" && <DashboardTab products={products} orders={orders} intents={intents} setup={setup} settings={settings} costs={costs} setTab={setTab} reload={reload} />}
         {tab === "products" && <ProductsTab products={products} costs={costs} categories={categories} reload={reload} />}
         {tab === "sale" && <SaleTab products={products} reload={reload} />}
         {tab === "categories" && <CategoriesTab categories={categories} products={products} reload={reload} />}
